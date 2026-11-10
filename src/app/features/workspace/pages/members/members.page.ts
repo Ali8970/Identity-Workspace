@@ -281,7 +281,7 @@ import { MembersSkeleton } from './members.skeleton';
           (click)="closeEditRoles()"
         ></button>
         <div
-          class="workspace-dialog__panel"
+          class="workspace-dialog__panel workspace-dialog__panel--wide"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-member-roles-title"
@@ -350,9 +350,9 @@ import { MembersSkeleton } from './members.skeleton';
                     <span>{{ 'members.editRolesLoading' | translate }}</span>
                   </div>
                 } @else {
-                  <div role="group" aria-labelledby="edit-member-roles-label">
+                  <div class="workspace-app-group-grid" role="group" aria-labelledby="edit-member-roles-label">
                     @for (group of editRoleGroups(); track group.applicationKey) {
-                      <section class="workspace-app-group">
+                      <section class="workspace-app-group workspace-app-group--card">
                         <header class="workspace-app-group__head">
                           <h3 class="workspace-app-group__title">{{ group.label }}</h3>
                           <span class="workspace-chip workspace-chip--muted">
@@ -565,7 +565,7 @@ import { MembersSkeleton } from './members.skeleton';
               </div>
             } @else {
               @for (group of detailAccess(); track group.applicationKey) {
-                <section class="workspace-app-group">
+                <section class="workspace-app-group workspace-app-group--card">
                   <header class="workspace-app-group__head">
                     <h3 class="workspace-app-group__title">{{ group.label }}</h3>
                   </header>

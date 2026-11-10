@@ -18,6 +18,7 @@ interface ResourceNode {
   resource: string;
   label: string;
   entries: PermissionEntry[];
+  keys: string[];
 }
 
 interface ModuleNode {
@@ -181,7 +182,24 @@ type EntryState = 'selected' | 'available' | 'locked';
                   @if (editable()) {
                     <fieldset class="workspace-perm-tree__resource">
                       <legend class="workspace-perm-tree__resource-title">
-                        {{ resource.label }}
+                        @let resourceState = moduleSelection(resource);
+                        <label class="workspace-perm-tree__resource-toggle">
+                          <input
+                            type="checkbox"
+                            class="workspace-perm-tree__check"
+                            [checked]="resourceState === 'all'"
+                            [indeterminate]="resourceState === 'some'"
+                            [disabled]="moduleGrantable(resource).length === 0"
+                            [attr.aria-label]="
+                              'roles.perm.moduleToggle' | translate: { module: resource.label }
+                            "
+                            (change)="toggleModule(resource, $any($event.target).checked)"
+                          />
+                          <span class="workspace-perm-tree__resource-name">{{ resource.label }}</span>
+                        </label>
+                        <span class="workspace-perm-tree__module-count">
+                          {{ selectedIn(resource) }}/{{ resource.keys.length }}
+                        </span>
                       </legend>
                       <ul class="workspace-perm-tree__options">
                         @for (entry of resource.entries; track entry.key) {
@@ -341,14 +359,18 @@ export class RolePermissionTree {
     return [...tree.entries()]
       .map(([module, resources]) => {
         const resourceNodes = [...resources.entries()]
-          .map(([resource, entries]) => ({
-            resource,
-            label: this.groupLabel(resource),
-            entries: [...entries].sort(
+          .map(([resource, entries]) => {
+            const sorted = [...entries].sort(
               (a, b) =>
                 (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0) || a.key.localeCompare(b.key),
-            ),
-          }))
+            );
+            return {
+              resource,
+              label: this.groupLabel(resource),
+              entries: sorted,
+              keys: sorted.map((entry) => entry.key),
+            };
+          })
           .sort((a, b) => a.label.localeCompare(b.label));
         return {
           module,
@@ -368,10 +390,10 @@ export class RolePermissionTree {
     return this.modules()
       .map((module) => {
         const resources = module.resources
-          .map((resource) => ({
-            ...resource,
-            entries: resource.entries.filter((entry) => entry.haystack.includes(term)),
-          }))
+          .map((resource) => {
+            const entries = resource.entries.filter((entry) => entry.haystack.includes(term));
+            return { ...resource, entries, keys: entries.map((entry) => entry.key) };
+          })
           .filter((resource) => resource.entries.length > 0);
         return {
           ...module,
@@ -411,16 +433,17 @@ export class RolePermissionTree {
     return this.offered().has(key) ? 'roles.perm.notHeld' : 'roles.perm.notOffered';
   }
 
-  protected selectedIn(module: ModuleNode): number {
+  protected selectedIn(module: { keys: string[] }): number {
     const selected = this.selectedSet();
     return module.keys.filter((key) => selected.has(key)).length;
   }
 
-  protected moduleGrantable(module: ModuleNode): string[] {
+  /** Works for a module or a resource group — anything carrying `keys`. */
+  protected moduleGrantable(module: { keys: string[] }): string[] {
     return module.keys.filter((key) => this.grantable().has(key));
   }
 
-  protected moduleSelection(module: ModuleNode): 'none' | 'some' | 'all' {
+  protected moduleSelection(module: { keys: string[] }): 'none' | 'some' | 'all' {
     const grantable = this.moduleGrantable(module);
     const selected = grantable.filter((key) => this.selectedSet().has(key)).length;
     if (selected === 0) {
@@ -436,7 +459,7 @@ export class RolePermissionTree {
     this.apply(checked ? [key] : [], checked ? [] : [key]);
   }
 
-  protected toggleModule(module: ModuleNode, checked: boolean): void {
+  protected toggleModule(module: { keys: string[] }, checked: boolean): void {
     const keys = this.moduleGrantable(module);
     this.apply(checked ? keys : [], checked ? [] : keys);
   }

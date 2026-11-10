@@ -1,6 +1,5 @@
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormControl } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
@@ -10,7 +9,6 @@ import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dial
 import { applicationModifier } from '../../../../shared/ui/display';
 import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
 import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
-import { ListFilterBar } from '../../../../shared/ui/list-filter-bar/list-filter-bar';
 import type { ListStatCard } from '../../../../shared/ui/list-stats/list-stat-card';
 import { ListStats } from '../../../../shared/ui/list-stats/list-stats';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
@@ -46,7 +44,6 @@ interface RoleNotice {
     RolesSkeleton,
     PageHeader,
     ListStats,
-    ListFilterBar,
     EmptyState,
     ErrorPanel,
   ],
@@ -139,42 +136,60 @@ interface RoleNotice {
             </span>
           </div>
 
-          <app-list-filter-bar
-            [searchControl]="searchDraft"
-            [searchPlaceholder]="'roles.search' | translate"
-            [otherFiltersLabel]="'roles.otherFilters' | translate"
-            [applyLabel]="'roles.applyFilters' | translate"
-            [clearLabel]="'roles.clearFilters' | translate"
-            [activeFilterCount]="activeFilterCount()"
-            (apply)="applyFilters()"
-            (clear)="clearFilters()"
-          >
-            <label class="flex min-w-[10rem] flex-col gap-1 text-[12px] font-medium text-text-muted">
-              {{ 'roles.filterApplication' | translate }}
-              <select
-                class="list-filter-control field-control"
-                [value]="applicationDraft()"
-                (change)="applicationDraft.set($any($event.target).value)"
+          @if (applications().length > 1) {
+            <div
+              class="workspace-team-details__tabs"
+              role="group"
+              [attr.aria-label]="'roles.filterApplication' | translate"
+            >
+              <button
+                type="button"
+                class="workspace-team-details__tab"
+                [attr.aria-pressed]="applicationFilter() === ''"
+                (click)="applicationFilter.set('')"
               >
-                <option value="">{{ 'roles.filterAllApplications' | translate }}</option>
-                @for (application of applications(); track application.key) {
-                  <option [value]="application.key">{{ application.label }}</option>
-                }
-              </select>
-            </label>
-            <label class="flex min-w-[10rem] flex-col gap-1 text-[12px] font-medium text-text-muted">
-              {{ 'roles.filterStatus' | translate }}
+                {{ 'roles.filterAllApplications' | translate }}
+              </button>
+              @for (application of applications(); track application.key) {
+                <button
+                  type="button"
+                  class="workspace-team-details__tab"
+                  [attr.aria-pressed]="applicationFilter() === application.key"
+                  (click)="applicationFilter.set(application.key)"
+                >
+                  {{ application.label }}
+                </button>
+              }
+            </div>
+          }
+
+          <div
+            class="flex items-center gap-2.5 border-b-[1.468px] border-border-subtle px-[18px] py-[14px] max-md:flex-wrap max-md:gap-2"
+            role="search"
+          >
+            <input
+              type="search"
+              class="list-filter-control h-10 min-w-0 flex-1 rounded-lg border-[1.468px] border-border-button bg-surface px-3 text-[13px] text-text outline-none placeholder:text-text-muted max-md:basis-full"
+              [value]="search()"
+              [placeholder]="'roles.search' | translate"
+              [attr.aria-label]="'roles.search' | translate"
+              autocomplete="off"
+              (input)="search.set($any($event.target).value)"
+            />
+            <!-- ponytail: wrapper sizes the select; unlayered .field-control forces width:100% -->
+            <div class="w-48 shrink-0 max-md:w-full">
               <select
                 class="list-filter-control field-control"
-                [value]="statusDraft()"
-                (change)="statusDraft.set($any($event.target).value)"
+                [value]="statusFilter()"
+                [attr.aria-label]="'roles.filterStatus' | translate"
+                (change)="statusFilter.set($any($event.target).value)"
               >
                 <option value="">{{ 'roles.filterAllStatuses' | translate }}</option>
                 <option value="active">{{ 'roles.active' | translate }}</option>
                 <option value="inactive">{{ 'roles.inactive' | translate }}</option>
               </select>
-            </label>
-          </app-list-filter-bar>
+            </div>
+          </div>
 
           @if (roles().length === 0) {
             <app-empty-state
@@ -393,15 +408,10 @@ export class RolesPage {
   protected readonly canReadMembers = computed(() => this.rolesService.canReadMembers());
   protected readonly canReadPermissions = computed(() => this.rolesService.canReadPermissions());
 
-  /** Applied filters — drive the visible list. */
+  /** Filters apply immediately on change. */
   protected readonly search = signal('');
   protected readonly applicationFilter = signal('');
   protected readonly statusFilter = signal<StatusFilter>('');
-
-  /** Draft filters — commit only on Apply / Enter. */
-  protected readonly searchDraft = new FormControl('', { nonNullable: true });
-  protected readonly applicationDraft = signal('');
-  protected readonly statusDraft = signal<StatusFilter>('');
 
   protected readonly notice = signal<RoleNotice | null>(null);
   protected readonly saving = signal(false);
@@ -513,34 +523,11 @@ export class RolesPage {
       );
   });
 
-  protected readonly activeFilterCount = computed(() => {
-    let count = 0;
-    if (this.search().trim()) {
-      count += 1;
-    }
-    if (this.applicationFilter()) {
-      count += 1;
-    }
-    if (this.statusFilter()) {
-      count += 1;
-    }
-    return count;
-  });
-
   protected reload(): void {
     this.catalog.reload();
   }
 
-  protected applyFilters(): void {
-    this.search.set(this.searchDraft.value);
-    this.applicationFilter.set(this.applicationDraft());
-    this.statusFilter.set(this.statusDraft());
-  }
-
   protected clearFilters(): void {
-    this.searchDraft.setValue('');
-    this.applicationDraft.set('');
-    this.statusDraft.set('');
     this.search.set('');
     this.applicationFilter.set('');
     this.statusFilter.set('');
