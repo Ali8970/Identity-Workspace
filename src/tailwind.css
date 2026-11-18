@@ -15,7 +15,7 @@
 
 :root {
   color-scheme: light;
-  --font-family: 'Lama Sans', sans-serif;
+  --font-family: 'Somar Sans', sans-serif;
   --primary: #1e00b0;
   --primary-hover: #2b5bf9;
   --primary-active: #160088;
@@ -136,14 +136,12 @@
   --font-sans: var(--font-family);
   --font-display: var(--font-family);
   --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
-  --font-arabic: 'Lama Sans', 'Noto Sans Arabic', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --font-arabic: 'Somar Sans', 'Noto Sans Arabic', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
   --line-body: 1.55;
   --radius: 10px;
   --shadow: var(--shadow-card);
   --shadow-sm: var(--shadow-card);
-  --header-h: 68px;
-  --nav-w: 300px;
-  --nav-w-collapsed: 0px;
+  --header-h: 60px;
   --transition: 160ms ease;
 }
 
@@ -287,42 +285,28 @@
   --color-launcher-logo-plate: var(--launcher-logo-plate);
 }
 
+/* Somar Sans, the Brooch shell font: the same three files and weight ranges as CRM, Administration
+   and Listing. Each file holds Latin and Arabic; 500 renders with Regular, 800/900 with Bold. */
 @font-face {
-  font-family: 'Lama Sans';
-  src: url('/fonts/Web/Standard/LamaSans-Light.woff2') format('woff2');
-  font-weight: 300;
+  font-family: 'Somar Sans';
+  src: url('/fonts/somar/SomarSans-Regular.woff2') format('woff2');
+  font-weight: 100 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Lama Sans';
-  src: url('/fonts/Web/Standard/LamaSans-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lama Sans';
-  src: url('/fonts/Web/Standard/LamaSans-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lama Sans';
-  src: url('/fonts/Web/Standard/LamaSans-SemiBold.woff2') format('woff2');
+  font-family: 'Somar Sans';
+  src: url('/fonts/somar/SomarSans-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Lama Sans';
-  src: url('/fonts/Web/Standard/LamaSans-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Somar Sans';
+  src: url('/fonts/somar/SomarSans-Bold.woff2') format('woff2');
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }
@@ -627,3 +611,146 @@ app-shell-sidebar a:focus-visible {
   color: var(--sidebar-text);
 }
 
+/* The Brooch shell (sidebar, header, app switcher), Figma "Brooch-AI-Assistant" 52:7938. The same
+   values in CRM, Administration, Identity and Listing: change them in all four. */
+
+:root {
+  --shell-nav-text: rgba(255, 255, 255, 0.92);
+  --shell-nav-title: rgba(255, 255, 255, 0.75);
+  --shell-nav-hover: rgba(255, 255, 255, 0.08);
+  --shell-nav-active: rgba(255, 255, 255, 0.13);
+  --shell-nav-indicator: #73dcf2;
+  --shell-nav-badge: rgba(255, 255, 255, 0.11);
+  --shell-nav-line: rgba(255, 255, 255, 0.13);
+  --shell-nav-button: rgba(255, 255, 255, 0.12);
+  --shell-nav-button-hover: rgba(255, 255, 255, 0.18);
+  --shell-rail-avatar: #ffffff;
+  --shell-rail-avatar-text: #2a52f2;
+  --shell-header: #ffffff;
+  --shell-header-line: #e4e7ed;
+  --shell-ink: #17213c;
+  --shell-hover: #f0f2f5;
+  --shell-control: #f6f7f8;
+  --shell-control-line: #dde0e5;
+  --shell-switch: #f6f8fc;
+  --shell-switch-line: #dddddd;
+  --shell-switch-ink: #1e00b0;
+  --shell-avatar: #1d264d;
+  --shell-avatar-text: #ffffff;
+  --shell-online: #13af54;
+  --shell-popover: #f6f8fa;
+  --shell-popover-line: #2a51f1;
+  --shell-card: #ffffff;
+  --shell-card-line: rgba(221, 221, 221, 0.87);
+  --shell-muted: #707070;
+  --shell-danger: #d92d20;
+  --shell-sidebar-bg: linear-gradient(180deg, #1e00b0 0%, #2b5bf9 100%);
+  --shell-shadow-sidebar: 9px 0 32px 0 rgba(28, 23, 142, 0.15);
+  --shell-shadow-sidebar-rtl: -9px 0 32px 0 rgba(28, 23, 142, 0.15);
+  --shell-shadow-popover:
+    -1px -1px 5px 0 rgba(15, 39, 53, 0.2), 1px 1px 5px 0 rgba(15, 39, 53, 0.2);
+  --shell-shadow-card: 0 1px 2px 0 rgba(20, 32, 50, 0.04), 0 8px 24px 0 rgba(20, 32, 50, 0.04);
+  --shell-shadow-arrow: 0 5px 6px 0 rgba(30, 0, 176, 0.16);
+  --shell-shadow-nav-active: inset 3px 0 0 0 #73dcf2;
+  --shell-shadow-nav-active-rtl: inset -3px 0 0 0 #73dcf2;
+}
+
+:root[data-theme='dark'] {
+  --shell-nav-text: #e2e1e7;
+  --shell-nav-title: #8694a6;
+  --shell-nav-hover: #122137;
+  --shell-nav-active: #1e3350;
+  --shell-nav-indicator: #73dcf2;
+  --shell-nav-badge: #1e3350;
+  --shell-nav-line: #122137;
+  --shell-nav-button: #122137;
+  --shell-nav-button-hover: #1e3350;
+  --shell-rail-avatar: #e2e1e7;
+  --shell-rail-avatar-text: #0e1929;
+  --shell-header: #122137;
+  --shell-header-line: #1e3350;
+  --shell-ink: #e2e1e7;
+  --shell-hover: #1e3350;
+  --shell-control: #0e1929;
+  --shell-control-line: #1e3350;
+  --shell-switch: #0e1929;
+  --shell-switch-line: #1e3350;
+  --shell-switch-ink: #a9b9fd;
+  --shell-avatar: #1e3350;
+  --shell-avatar-text: #e2e1e7;
+  --shell-online: #4fd39b;
+  --shell-popover: #0e1929;
+  --shell-popover-line: #1e3350;
+  --shell-card: #122137;
+  --shell-card-line: #1e3350;
+  --shell-muted: #8694a6;
+  --shell-danger: #ff8095;
+  --shell-sidebar-bg: #0e1929;
+  /* The page shares the sidebar's navy in dark, so a 1px edge takes the light shadow's place. */
+  --shell-shadow-sidebar: 1px 0 0 0 #1e3350;
+  --shell-shadow-sidebar-rtl: -1px 0 0 0 #1e3350;
+  --shell-shadow-popover: 0 8px 24px 0 rgba(0, 0, 0, 0.45);
+  --shell-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+  --shell-shadow-arrow: 0 5px 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --color-shell-nav-text: var(--shell-nav-text);
+  --color-shell-nav-title: var(--shell-nav-title);
+  --color-shell-nav-hover: var(--shell-nav-hover);
+  --color-shell-nav-active: var(--shell-nav-active);
+  --color-shell-nav-indicator: var(--shell-nav-indicator);
+  --color-shell-nav-badge: var(--shell-nav-badge);
+  --color-shell-nav-line: var(--shell-nav-line);
+  --color-shell-nav-button: var(--shell-nav-button);
+  --color-shell-nav-button-hover: var(--shell-nav-button-hover);
+  --color-shell-rail-avatar: var(--shell-rail-avatar);
+  --color-shell-rail-avatar-text: var(--shell-rail-avatar-text);
+  --color-shell-header: var(--shell-header);
+  --color-shell-header-line: var(--shell-header-line);
+  --color-shell-ink: var(--shell-ink);
+  --color-shell-hover: var(--shell-hover);
+  --color-shell-control: var(--shell-control);
+  --color-shell-control-line: var(--shell-control-line);
+  --color-shell-switch: var(--shell-switch);
+  --color-shell-switch-line: var(--shell-switch-line);
+  --color-shell-switch-ink: var(--shell-switch-ink);
+  --color-shell-avatar: var(--shell-avatar);
+  --color-shell-avatar-text: var(--shell-avatar-text);
+  --color-shell-online: var(--shell-online);
+  --color-shell-popover: var(--shell-popover);
+  --color-shell-popover-line: var(--shell-popover-line);
+  --color-shell-card: var(--shell-card);
+  --color-shell-card-line: var(--shell-card-line);
+  --color-shell-muted: var(--shell-muted);
+  --color-shell-danger: var(--shell-danger);
+  --shadow-shell-sidebar: var(--shell-shadow-sidebar);
+  --shadow-shell-sidebar-rtl: var(--shell-shadow-sidebar-rtl);
+  --shadow-shell-popover: var(--shell-shadow-popover);
+  --shadow-shell-card: var(--shell-shadow-card);
+  --shadow-shell-arrow: var(--shell-shadow-arrow);
+  --shadow-shell-nav-active: var(--shell-shadow-nav-active);
+  --shadow-shell-nav-active-rtl: var(--shell-shadow-nav-active-rtl);
+}
+
+@theme {
+  /* The open sidebar, its icon rail, the header; the sidebar docks from `shell:` (1024px). */
+  --spacing-sidebar: 264px;
+  --spacing-sidebar-rail: 92px;
+  --spacing-app-header: 60px;
+  --breakpoint-shell: 1024px;
+}
+
+/* The shell sidebar's ground: the brand gradient in light, navy in dark. */
+@utility bg-shell-sidebar {
+  background: var(--shell-sidebar-bg);
+}
+
+/* A platform switcher card's product colour, set on the card as `[style.--app-accent]`. */
+@utility bg-app-accent {
+  background-color: var(--app-accent);
+}
+
+@utility border-app-accent {
+  border-color: var(--app-accent);
+}

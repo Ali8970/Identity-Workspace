@@ -29,7 +29,7 @@ body {
 
 body {
   margin: 0;
-  font-family: 'Lama Sans', var(--font-sans), sans-serif;
+  font-family: 'Somar Sans', var(--font-sans), sans-serif;
   line-height: var(--line-body);
   color: var(--text);
   background: var(--surface-muted);
@@ -40,11 +40,16 @@ a {
   color: var(--primary);
 }
 
+/* The shell keeps its own text colours: this unlayered `a` rule would beat their utilities. */
 app-shell-sidebar a,
 app-shell-sidebar a:visited {
-  color: var(--sidebar-text, #ffffff);
+  color: var(--shell-nav-text);
 }
 
+app-shell-header a,
+app-shell-header a:visited {
+  color: inherit;
+}
 
 :focus-visible {
   outline: 2px solid var(--primary);

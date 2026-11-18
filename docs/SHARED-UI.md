@@ -38,7 +38,7 @@ use the same control pattern for consistency.
   collapse to zero width, 52px header, theme + language + user menu.
 - Account keeps the **company switcher** in the header (Account-only).
 
-## Type scale (Lama Sans via `--font-family`)
+## Type scale (Somar Sans via `--font-family`)
 
 | Role | Size / weight | Typical use |
 |------|---------------|-------------|

@@ -1,4 +1,12 @@
-import { ApplicationRef, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -14,7 +22,8 @@ import { ShellSidebar } from '../ui/shell-sidebar/shell-sidebar';
 import { ShellNavGroup, ShellNavItem } from './shell-nav.model';
 
 const SIDEBAR_STORAGE_KEY = 'brooch.shell.sidebarCollapsed';
-const MOBILE_BREAKPOINT = 1025;
+/** Below Tailwind's `shell:` (1024px) the sidebar is a drawer; from it, it docks beside the page. */
+const MOBILE_QUERY = '(width < 1024px)';
 
 @Component({
   selector: 'app-shell-layout',
@@ -27,45 +36,43 @@ const MOBILE_BREAKPOINT = 1025;
   },
   template: `
     <div
-      class="flex min-h-dvh bg-surface-muted text-text [--sidebar-rail:300px] max-md:[--sidebar-rail:0px] min-[1801px]:[--sidebar-rail:328px]"
-      [style.--sidebar-rail]="desktopSidebarCollapsed() ? '0px' : null"
+      class="group/layout flex min-h-dvh bg-surface-muted text-text [--sidebar-rail:264px] max-shell:[--sidebar-rail:0px] shell:data-rail:[--sidebar-rail:92px]"
       [attr.data-desktop-sidebar-collapsed]="desktopSidebarCollapsed() || null"
+      [attr.data-rail]="rail() || null"
     >
+      @if (menuOpen()) {
+        <button
+          type="button"
+          class="fixed inset-0 z-30 cursor-pointer border-0 bg-secondary/40 shell:hidden"
+          [attr.aria-label]="'shell.closeSidebar' | translate"
+          (click)="closeMobileNav()"
+        ></button>
+      }
+
+      <!-- One sidebar: from 1024px it docks and animates its width (264px, or the 92px rail); below, a
+           drawer that slides in. The page's margin follows in one frame, as in CRM, Administration and
+           Listing. -->
       <aside
         id="app-main-sidebar"
-        class="sticky top-0 hidden h-dvh w-(--sidebar-rail) shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out md:flex"
-        [attr.aria-hidden]="desktopSidebarCollapsed() ? 'true' : null"
+        class="fixed inset-y-0 start-0 z-40 flex h-dvh w-sidebar transition-[translate,width] duration-300 ease-[ease-in-out] data-rail:w-sidebar-rail max-shell:-translate-x-full max-shell:data-open:translate-x-0 rtl:max-shell:translate-x-full rtl:max-shell:data-open:translate-x-0 shell:duration-200"
+        [attr.data-open]="menuOpen() || null"
+        [attr.data-rail]="rail() || null"
       >
         <app-shell-sidebar
+          class="flex min-w-0 flex-1"
+          [collapsed]="rail()"
+          [showClose]="true"
           [groups]="navGroups()"
           [userName]="userName()"
           [userInitial]="userInitial()"
           (navigate)="closeMobileNav()"
+          (closed)="closeMobileNav()"
         />
       </aside>
 
-      @if (menuOpen()) {
-        <div class="fixed inset-0 z-30 md:hidden">
-          <button
-            type="button"
-            class="absolute inset-0 cursor-pointer border-0 bg-secondary/40"
-            [attr.aria-label]="'shell.closeSidebar' | translate"
-            (click)="closeMobileNav()"
-          ></button>
-          <div class="relative h-full w-[min(86vw,300px)] overflow-hidden shadow-xl">
-            <app-shell-sidebar
-              [showClose]="true"
-              [groups]="navGroups()"
-              [userName]="userName()"
-              [userInitial]="userInitial()"
-              (navigate)="closeMobileNav()"
-              (closed)="closeMobileNav()"
-            />
-          </div>
-        </div>
-      }
-
-      <div class="flex min-w-0 flex-1 flex-col">
+      <div
+        class="flex min-w-0 flex-1 flex-col shell:ms-sidebar shell:group-data-rail/layout:ms-sidebar-rail"
+      >
         <app-shell-header
           [desktopSidebarCollapsed]="desktopSidebarCollapsed()"
           [companies]="companies()"
@@ -112,6 +119,8 @@ export class ShellLayout {
   protected readonly desktopSidebarCollapsed = signal(this.readSidebarPreference());
   protected readonly menuOpen = signal(false);
   protected readonly isMobile = signal(this.queryIsMobile());
+  /** The 92px icon rail: the user's choice where the sidebar docks. The drawer keeps the full menu. */
+  protected readonly rail = computed(() => this.desktopSidebarCollapsed() && !this.isMobile());
 
   protected readonly blockingMessageKey = computed(() => {
     if (this.loggingOut()) {
@@ -291,6 +300,6 @@ export class ShellLayout {
     if (typeof window === 'undefined') {
       return false;
     }
-    return window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`).matches;
+    return window.matchMedia(MOBILE_QUERY).matches;
   }
 }
