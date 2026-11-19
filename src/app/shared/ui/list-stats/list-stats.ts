@@ -1,20 +1,29 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { MetricCard } from '../metric-card/metric-card';
+import { Skeleton } from '../skeleton/skeleton';
+import { skeletonState } from '../skeleton/skeleton-state';
 import type { ListStatCard } from './list-stat-card';
 
 @Component({
   selector: 'app-list-stats',
-  imports: [MetricCard],
+  imports: [MetricCard, Skeleton],
   template: `
-    @if (loading()) {
+    @if (showSkeleton()) {
+      <!-- each card as a whole skeleton: the card frame with a neutral edge, icon, label and value -->
       <div
         class="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] items-stretch gap-3"
         aria-hidden="true"
       >
-        @for (i of [0, 1, 2, 3]; track i) {
+        @for (i of placeholders(); track i) {
           <div
-            class="h-[88px] animate-pulse rounded-[10px] bg-surface shadow-[0_1px_3px_0_rgba(0,0,0,0.06)]"
-          ></div>
+            class="box-border flex min-h-[72px] w-full items-start gap-3 rounded-[10px] border-s-4 border-s-skeleton bg-surface px-4 py-3 shadow-[0_1px_3px_0_rgba(0,0,0,0.06)]"
+          >
+            <app-skeleton variant="icon" width="2rem" height="2rem" />
+            <div class="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
+              <app-skeleton width="60%" height="0.6875rem" />
+              <app-skeleton variant="title" width="3.5rem" height="1.1rem" />
+            </div>
+          </div>
         }
       </div>
     } @else {
@@ -100,4 +109,11 @@ import type { ListStatCard } from './list-stat-card';
 export class ListStats {
   readonly stats = input.required<readonly ListStatCard[]>();
   readonly loading = input(false);
+
+  /** Whole-card skeletons while the stats load, with the shared first-load / reload timing. */
+  protected readonly showSkeleton = skeletonState(() => this.loading());
+  /** One placeholder per card already known (four before the first reply). */
+  protected readonly placeholders = computed(() =>
+    Array.from({ length: this.stats().length || 4 }, (_unused, index) => index),
+  );
 }

@@ -14,6 +14,7 @@ const MIN_VISIBLE_MS = 420;
 @Service()
 export class HttpActivityService {
   private readonly inFlight = signal(0);
+  private readonly blockingInFlight = signal(0);
   private readonly visible = signal(false);
 
   private appearTimer: ReturnType<typeof setTimeout> | null = null;
@@ -26,7 +27,13 @@ export class HttpActivityService {
   /** Debounced flag the global loading bar renders from. */
   readonly active = this.visible.asReadonly();
 
-  begin(): void {
+  /** A save is in flight: `App` raises the transparent click guard so it is never sent twice. */
+  readonly blocking = computed(() => this.blockingInFlight() > 0);
+
+  begin(options: { blocking?: boolean } = {}): void {
+    if (options.blocking) {
+      this.blockingInFlight.update((count) => count + 1);
+    }
     this.inFlight.update((count) => count + 1);
     if (this.inFlight() !== 1) {
       return;
@@ -45,7 +52,10 @@ export class HttpActivityService {
     }, APPEAR_DELAY_MS);
   }
 
-  end(): void {
+  end(options: { blocking?: boolean } = {}): void {
+    if (options.blocking) {
+      this.blockingInFlight.update((count) => Math.max(0, count - 1));
+    }
     this.inFlight.update((count) => Math.max(0, count - 1));
     if (this.inFlight() !== 0) {
       return;

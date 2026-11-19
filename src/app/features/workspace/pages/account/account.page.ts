@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -41,7 +42,7 @@ import { AccountSkeleton } from './account.skeleton';
         <app-list-stats [stats]="accountStats()" [loading]="loading()" />
       </div>
 
-      @if (loading()) {
+      @if (showSkeleton()) {
         <app-account-skeleton [label]="'account.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
@@ -234,6 +235,8 @@ export class AccountPage {
   protected readonly companies = computed(() => this.accountData.value().companies);
   protected readonly sessions = computed(() => this.accountData.value().sessions);
   protected readonly loading = this.accountData.isLoading;
+  /** The page skeleton, with the shared first-load / reload timing. */
+  protected readonly showSkeleton = skeletonState(() => this.loading());
   protected readonly loadFailed = computed(() => this.accountData.status() === 'error');
   protected readonly busy = signal(false);
   protected readonly switching = signal(false);

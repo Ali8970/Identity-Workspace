@@ -19,6 +19,7 @@ import { csrfInterceptor } from './core/interceptors/csrf.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { languageInterceptor } from './core/interceptors/language.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
+import { trackNavigationProgress } from './core/loading/navigation-progress';
 import { ThemeService } from './core/theme/theme.service';
 
 export const appConfig: ApplicationConfig = {
@@ -46,6 +47,8 @@ export const appConfig: ApplicationConfig = {
       suffix: '.json',
       useHttpBackend: true,
     }),
+    // The loading bar also covers navigations (a page's code downloading, a guard waiting).
+    provideAppInitializer(() => trackNavigationProgress()),
     provideAppInitializer(() => {
       const language = inject(LanguageService);
       const session = inject(SessionStore);

@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -126,7 +127,7 @@ interface TeamRow {
         </div>
       </aside>
 
-      @if (loading()) {
+      @if (showSkeleton()) {
         <app-teams-skeleton [label]="'teams.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
@@ -672,6 +673,8 @@ export class TeamsPage {
 
   protected readonly teams = this.tree.value;
   protected readonly loading = this.tree.isLoading;
+  /** The page skeleton, with the shared first-load / reload timing. */
+  protected readonly showSkeleton = skeletonState(() => this.loading());
   /** The error interceptor already raised the banner; this only offers the retry. */
   protected readonly loadFailed = computed(() => this.tree.status() === 'error');
 

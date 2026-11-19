@@ -256,6 +256,7 @@
   --color-surface-muted: var(--surface-muted);
   --color-surface-hover: var(--surface-hover);
   --color-surface-disabled: var(--surface-disabled);
+  --color-skeleton: var(--skeleton-base);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-text-disabled: var(--text-disabled);

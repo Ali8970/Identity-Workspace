@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SessionStore } from '../../../../core/auth/session.store';
@@ -55,7 +56,7 @@ import { MyAccessSkeleton } from './my-access.skeleton';
         <span>{{ 'myAccess.accessHint' | translate }}</span>
       </aside>
 
-      @if (loading()) {
+      @if (showSkeleton()) {
         <app-my-access-skeleton [label]="'myAccess.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
@@ -182,6 +183,8 @@ export class MyAccessPage {
   });
 
   protected readonly loading = this.access.isLoading;
+  /** The page skeleton, with the shared first-load / reload timing. */
+  protected readonly showSkeleton = skeletonState(() => this.loading());
   protected readonly loadFailed = computed(() => this.access.status() === 'error');
   protected readonly roles = computed(() => this.access.value()?.roles ?? []);
   protected readonly permissions = computed(() =>

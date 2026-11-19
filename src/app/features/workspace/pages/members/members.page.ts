@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -71,7 +72,7 @@ import { MembersSkeleton } from './members.skeleton';
         <app-list-stats [stats]="memberStats()" [loading]="loading()" />
       </div>
 
-      @if (loading()) {
+      @if (showSkeleton()) {
         <app-members-skeleton [label]="'members.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
@@ -687,6 +688,8 @@ export class MembersPage {
   protected readonly loading = computed(
     () => this.lookups.isLoading() || (this.directory.isLoading() && !this.directory.hasValue()),
   );
+  /** The page skeleton, with the shared first-load / reload timing. */
+  protected readonly showSkeleton = skeletonState(() => this.loading());
   protected readonly refreshing = this.directory.isLoading;
   /** The error interceptor already raised the banner; this only offers the retry. */
   protected readonly loadFailed = computed(

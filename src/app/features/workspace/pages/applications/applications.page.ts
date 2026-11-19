@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SessionStore } from '../../../../core/auth/session.store';
@@ -120,7 +121,7 @@ import { ApplicationsSkeleton } from './applications.skeleton';
         </div>
       }
 
-      @if (loading()) {
+      @if (showSkeleton()) {
         <app-applications-skeleton [label]="'applications.loading' | translate" />
       } @else {
         <section
@@ -211,6 +212,8 @@ export class ApplicationsPage {
     () => this.apps().filter((app) => app.active).length,
   );
   protected readonly loading = this.session.bootstrapping;
+  /** The page skeleton, with the shared first-load / reload timing. */
+  protected readonly showSkeleton = skeletonState(() => this.loading());
   protected readonly launching = signal<string | null>(null);
 
   protected onPageShow(): void {

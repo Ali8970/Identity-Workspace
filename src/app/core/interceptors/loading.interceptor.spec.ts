@@ -4,7 +4,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { API_ROUTES } from '../../constants/api-routes';
 import { HttpActivityService } from '../loading/http-activity.service';
-import { SKIP_LOADING } from '../loading/loading-context';
+import { SKIP_BLOCKING, SKIP_LOADING } from '../loading/loading-context';
 import { loadingInterceptor } from './loading.interceptor';
 
 describe('loadingInterceptor', () => {
@@ -83,5 +83,36 @@ describe('loadingInterceptor', () => {
 
     expect(activity.busy()).toBe(false);
     backend.expectOne('/i18n/en.json').flush({});
+  });
+  it('blocks clicks while a write is in flight, and only then', () => {
+    http.post(API_ROUTES.memberships, {}).subscribe({ error: () => undefined });
+    expect(activity.blocking()).toBe(true);
+    backend.expectOne(API_ROUTES.memberships).flush({ statusCode: 200, message: 'ok', data: null });
+    expect(activity.blocking()).toBe(false);
+    expect(activity.busy()).toBe(false);
+  });
+
+  it('never blocks clicks for a read', () => {
+    http.get(API_ROUTES.memberships).subscribe({ error: () => undefined });
+    expect(activity.busy()).toBe(true);
+    expect(activity.blocking()).toBe(false);
+    backend.expectOne(API_ROUTES.memberships).flush({ statusCode: 200, message: 'ok', data: [] });
+  });
+
+  it('shows the bar without blocking for a write marked SKIP_BLOCKING', () => {
+    http
+      .post(API_ROUTES.memberships, {}, { context: new HttpContext().set(SKIP_BLOCKING, true) })
+      .subscribe({ error: () => undefined });
+    expect(activity.busy()).toBe(true);
+    expect(activity.blocking()).toBe(false);
+    backend.expectOne(API_ROUTES.memberships).flush({ statusCode: 200, message: 'ok', data: null });
+  });
+
+  it('releases the click guard when a write fails', () => {
+    http.delete(API_ROUTES.memberships).subscribe({ error: () => undefined });
+    backend
+      .expectOne(API_ROUTES.memberships)
+      .flush({}, { status: 500, statusText: 'Server Error' });
+    expect(activity.blocking()).toBe(false);
   });
 });

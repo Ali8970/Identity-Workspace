@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -77,7 +78,7 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
 
       <app-onboarding-stepper [current]="step()" />
 
-      @if (loading()) {
+      @if (showSkeleton()) {
         <app-onboarding-skeleton [step]="step()" [label]="'onboarding.loading' | translate" />
       } @else if (step() === 'company') {
         <form class="auth-form auth-form--register" (submit)="saveCompany($event)" novalidate>
@@ -295,6 +296,8 @@ export class OnboardingPage {
   protected readonly loading = computed(
     () => this.tenant.isLoading() || this.catalogue.isLoading(),
   );
+  /** The page skeleton, with the shared first-load / reload timing. */
+  protected readonly showSkeleton = skeletonState(() => this.loading());
 
   protected readonly busy = signal(false);
   protected readonly redirecting = signal(false);

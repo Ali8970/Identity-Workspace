@@ -47,4 +47,22 @@
     animation-duration: 1.4s !important;
     animation-iteration-count: infinite !important;
   }
+
+  /* Loading visuals keep their normal motion on every machine (as in CRM and
+     Administration): the skeleton shimmer and the progress bar's slide. */
+  .ui-skeleton::after {
+    animation-duration: var(--skeleton-speed) !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .ui-loading-bar__fill {
+    animation-duration: 1.15s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .ui-spinner,
+  .ui-overlay__spinner {
+    animation-duration: 680ms !important;
+    animation-iteration-count: infinite !important;
+  }
 }

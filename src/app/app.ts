@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 import { OnboardedNotice, PAYMENT_SUCCEEDED_TOAST } from './core/auth/onboarded-notice';
+import { HttpActivityService } from './core/loading/http-activity.service';
 import { LoadingBar } from './shared/ui/loading-bar/loading-bar';
 import { ToastHost } from './shared/ui/toast/toast-host';
 import { ToastService } from './shared/ui/toast/toast.service';
@@ -15,10 +16,16 @@ import { ToastService } from './shared/ui/toast/toast.service';
     <a class="app-skip-link" href="#main-content">{{ 'ui.skipToContent' | translate }}</a>
     <app-loading-bar />
     <router-outlet />
+    @if (activity.blocking()) {
+      <!-- While a save runs the page stays visible but takes no clicks; the loading bar shows the work. -->
+      <div class="fixed inset-0 z-[190] cursor-progress" aria-hidden="true" data-ui="block-ui"></div>
+    }
     <app-toast-host />
   `,
 })
 export class App {
+  protected readonly activity = inject(HttpActivityService);
+
   constructor() {
     const notice = inject(OnboardedNotice);
     const toasts = inject(ToastService);
