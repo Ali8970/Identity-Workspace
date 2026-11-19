@@ -17,6 +17,8 @@ export const SKELETON_MIN_VISIBLE_MS = 300;
  */
 export function skeletonState(loading: () => boolean, hasContent?: () => boolean): Signal<boolean> {
   let loadedOnce = false;
+  // A flag that starts false and turns true after the first render is still a first load.
+  let loadingSeen = false;
   const contentShown = hasContent ?? (() => loadedOnce);
   const shown = signal(untracked(loading) && !untracked(contentShown));
   let showTimer: ReturnType<typeof setTimeout> | null = null;
@@ -36,6 +38,7 @@ export function skeletonState(loading: () => boolean, hasContent?: () => boolean
   };
 
   const onLoading = (): void => {
+    loadingSeen = true;
     if (hideTimer !== null) {
       clearTimeout(hideTimer);
       hideTimer = null;
@@ -48,7 +51,7 @@ export function skeletonState(loading: () => boolean, hasContent?: () => boolean
     showTimer = setTimeout(() => show(true), SKELETON_RELOAD_DELAY_MS);
   };
   const onSettled = (): void => {
-    loadedOnce = true;
+    loadedOnce = loadedOnce || loadingSeen;
     if (showTimer !== null) {
       clearTimeout(showTimer);
       showTimer = null;
