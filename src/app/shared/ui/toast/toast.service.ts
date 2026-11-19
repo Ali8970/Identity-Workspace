@@ -1,6 +1,7 @@
 import { Service, signal } from '@angular/core';
 
-export type ToastTone = 'success' | 'info';
+/** The four kinds of toast the Brooch design draws, the same in every app. */
+export type ToastTone = 'success' | 'error' | 'warning' | 'info';
 
 export interface ToastOptions {
   tone?: ToastTone;
@@ -29,7 +30,16 @@ interface Countdown {
   onClose?: () => void;
 }
 
-const DEFAULT_DURATION_MS = 5_000;
+/** How long a toast stays when it names no time of its own, by tone (the Brooch toast design). */
+const DEFAULT_DURATION_MS: Readonly<Record<ToastTone, number>> = {
+  success: 4_000,
+  info: 4_000,
+  warning: 6_000,
+  error: 8_000,
+};
+
+/** At most this many toasts at once; a new one sends the oldest away. */
+const MAX_SHOWN = 3;
 
 /**
  * Matches the host's `toast-out` animation. The exit is timed here rather than with
@@ -39,8 +49,8 @@ const DEFAULT_DURATION_MS = 5_000;
 const LEAVE_MS = 260;
 
 /**
- * Short-lived confirmations that float above the page — "payment successful", never failures.
- * HTTP failures keep their single home on the global error banner; this is not a second error UI.
+ * Short-lived notices that float above the page, drawn as the Brooch toast shared by every app. HTTP
+ * failures keep their single home on the global error banner; this is not a second error UI.
  *
  * A toast pauses while it is hovered or focused, so a payer who is still reading it — or who
  * tabbed to its close button — never loses it mid-sentence.
@@ -68,12 +78,13 @@ export class ToastService {
       return showing.id;
     }
 
+    const tone = options.tone ?? 'success';
     const toast: Toast = {
       id: this.nextId++,
-      tone: options.tone ?? 'success',
+      tone,
       titleKey: options.titleKey,
       messageKey: options.messageKey,
-      durationMs: options.durationMs ?? DEFAULT_DURATION_MS,
+      durationMs: options.durationMs ?? DEFAULT_DURATION_MS[tone],
       leaving: false,
     };
     this.items.update((list) => [...list, toast]);
@@ -84,6 +95,10 @@ export class ToastService {
       onClose: options.onClose,
     });
     this.resume(toast.id);
+    const live = this.items().filter((shown) => !shown.leaving);
+    for (const oldest of live.slice(0, Math.max(0, live.length - MAX_SHOWN))) {
+      this.dismiss(oldest.id);
+    }
     return toast.id;
   }
 

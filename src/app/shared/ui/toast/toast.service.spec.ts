@@ -4,7 +4,7 @@ import { ToastService } from './toast.service';
 
 const TOAST = { titleKey: 'title', messageKey: 'body' };
 
-/** A toast is a moment: it leaves on its own after five seconds — unless it is being read. */
+/** A toast is a moment: it leaves on its own after four seconds (a success; 6s a warning, 8s an error) — unless it is being read. */
 describe('ToastService', () => {
   let toasts: ToastService;
 
@@ -17,10 +17,10 @@ describe('ToastService', () => {
 
   const visible = (): number => toasts.toasts().filter((toast) => !toast.leaving).length;
 
-  it('starts leaving after five seconds and is gone once its exit has played', () => {
+  it('starts leaving after four seconds and is gone once its exit has played', () => {
     toasts.show(TOAST);
 
-    vi.advanceTimersByTime(4_900);
+    vi.advanceTimersByTime(3_900);
     expect(visible()).toBe(1);
 
     vi.advanceTimersByTime(200);
@@ -38,7 +38,7 @@ describe('ToastService', () => {
     expect(visible()).toBe(1);
 
     toasts.resume(id);
-    vi.advanceTimersByTime(1_900);
+    vi.advanceTimersByTime(900);
     expect(visible()).toBe(1);
     vi.advanceTimersByTime(200);
     expect(visible()).toBe(0);
@@ -48,9 +48,9 @@ describe('ToastService', () => {
     const onClose = vi.fn();
     toasts.show({ ...TOAST, onClose });
 
-    vi.advanceTimersByTime(4_000);
+    vi.advanceTimersByTime(3_900);
     expect(onClose).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1_100);
+    vi.advanceTimersByTime(200);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -69,5 +69,28 @@ describe('ToastService', () => {
     expect(visible()).toBe(0);
     vi.advanceTimersByTime(300);
     expect(toasts.toasts()).toHaveLength(0);
+  });
+
+  it('stays longer for a warning and longer still for an error', () => {
+    toasts.show({ ...TOAST, tone: 'warning', titleKey: 'warning' });
+    toasts.show({ ...TOAST, tone: 'error', titleKey: 'error' });
+    vi.advanceTimersByTime(5_900);
+    expect(visible()).toBe(2);
+    vi.advanceTimersByTime(200);
+    expect(visible()).toBe(1);
+    vi.advanceTimersByTime(2_000);
+    expect(visible()).toBe(0);
+  });
+
+  it('keeps at most three toasts, sending the oldest away', () => {
+    for (const titleKey of ['one', 'two', 'three', 'four']) {
+      toasts.show({ ...TOAST, titleKey });
+    }
+    expect(
+      toasts
+        .toasts()
+        .filter((toast) => !toast.leaving)
+        .map((toast) => toast.titleKey),
+    ).toEqual(['two', 'three', 'four']);
   });
 });
