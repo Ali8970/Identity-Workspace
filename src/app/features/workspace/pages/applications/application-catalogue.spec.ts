@@ -35,9 +35,9 @@ describe('productCodeFromApplication', () => {
   });
 
   it('brands CRM as RE DOS for the developer persona', () => {
-    expect(productCodeFromApplication(app({ key: 'crm', nameEn: 'CRM' }), { developer: true })).toBe(
-      'dos',
-    );
+    expect(
+      productCodeFromApplication(app({ key: 'crm', nameEn: 'CRM' }), { developer: true }),
+    ).toBe('dos');
   });
 
   it('ignores the account hub', () => {
@@ -57,10 +57,7 @@ describe('isDeveloperPersona', () => {
       isDeveloperPersona({
         roles: [],
         permissions: [],
-        availableApplications: [
-          { key: 'account' },
-          { key: 'crm' },
-        ],
+        availableApplications: [{ key: 'account' }, { key: 'crm' }],
       }),
     ).toBe(true);
   });
@@ -70,11 +67,7 @@ describe('isDeveloperPersona', () => {
       isDeveloperPersona({
         roles: [],
         permissions: [],
-        availableApplications: [
-          { key: 'account' },
-          { key: 'crm' },
-          { key: 'listing' },
-        ],
+        availableApplications: [{ key: 'account' }, { key: 'crm' }, { key: 'listing' }],
       }),
     ).toBe(false);
   });
@@ -105,7 +98,11 @@ describe('buildLauncherApps', () => {
     );
 
     expect(apps.map((item) => item.code)).toEqual(['los', 'mos', 'sos', 'aos', 'dos', 'ios']);
-    expect(apps.filter((item) => item.active).map((item) => item.code)).toEqual(['los', 'mos', 'sos']);
+    expect(apps.filter((item) => item.active).map((item) => item.code)).toEqual([
+      'los',
+      'mos',
+      'sos',
+    ]);
     expect(apps.find((item) => item.code === 'mos')).toMatchObject({
       launchable: true,
       url: 'https://landlord.brooch.example',
@@ -170,6 +167,10 @@ describe('buildLauncherApps', () => {
       active: true,
       launchable: true,
       url: 'https://administration.brooch.example',
+      mark: '/images/apps/administration-mark.svg',
+      markDark: '/images/apps/administration-mark-dark.svg',
+      line: '/images/apps/administration-line.svg',
+      lineDark: '/images/apps/administration-line-dark.svg',
     });
     expect(withAdmin.filter((item) => item.active).map((item) => item.code)).toEqual([
       'administration',

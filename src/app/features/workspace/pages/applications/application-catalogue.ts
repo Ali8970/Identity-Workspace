@@ -48,11 +48,12 @@ const CATALOGUE: readonly CatalogueEntry[] = [
 const ADMINISTRATION_CARD = {
   code: 'administration' as const,
   accent: 'var(--app-hr)',
-  // Reuse AOS marks until dedicated Administration artwork ships.
-  mark: '/images/apps/aos-mark.svg',
-  markDark: '/images/apps/aos-mark-dark.svg',
-  line: '/images/apps/aos-line.svg',
-  lineDark: '/images/apps/aos-line-dark.svg',
+  // The AOS artwork in one colour, like the Brooch logo: all blue in light, all white in dark
+  // (the AOS product grey is not Administration's colour).
+  mark: '/images/apps/administration-mark.svg',
+  markDark: '/images/apps/administration-mark-dark.svg',
+  line: '/images/apps/administration-line.svg',
+  lineDark: '/images/apps/administration-line-dark.svg',
 };
 
 function entry(code: ProductCode, accent: string): CatalogueEntry {
@@ -150,7 +151,10 @@ export function productCodeFromApplication(
 }
 
 function compact(value: string | null | undefined): string {
-  return (value ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return (value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
 }
 
 function matchProductCode(value: string | null | undefined): ProductCode | null {
@@ -222,10 +226,7 @@ export function buildLauncherApps(
     };
   });
 
-  const ordered = [
-    ...apps.filter((item) => item.active),
-    ...apps.filter((item) => !item.active),
-  ];
+  const ordered = [...apps.filter((item) => item.active), ...apps.filter((item) => !item.active)];
   const administration = administrationFromPayload(returned, canLaunch);
   return administration ? [administration, ...ordered] : ordered;
 }
