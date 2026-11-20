@@ -180,12 +180,14 @@ import { LauncherApplication } from './application-catalogue';
             </p>
           }
 
-          <img
-            class="h-2.5 w-auto max-w-[55px] shrink-0 object-contain object-right"
-            [src]="lineSrc()"
-            height="10"
-            alt=""
-          />
+          @if (lineSrc(); as line) {
+            <img
+              class="h-2.5 w-auto max-w-[55px] shrink-0 object-contain object-right"
+              [src]="line"
+              height="10"
+              alt=""
+            />
+          }
         </div>
       </div>
     </article>

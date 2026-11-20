@@ -169,8 +169,8 @@ describe('buildLauncherApps', () => {
       url: 'https://administration.brooch.example',
       mark: '/images/apps/administration-mark.svg',
       markDark: '/images/apps/administration-mark-dark.svg',
-      line: '/images/apps/administration-line.svg',
-      lineDark: '/images/apps/administration-line-dark.svg',
+      line: null,
+      lineDark: null,
     });
     expect(withAdmin.filter((item) => item.active).map((item) => item.code)).toEqual([
       'administration',

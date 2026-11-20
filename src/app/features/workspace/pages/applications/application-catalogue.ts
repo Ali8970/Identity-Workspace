@@ -16,8 +16,9 @@ export interface LauncherApplication {
   mark: string;
   /** Dark-theme mark (white Brooch wordmark, accent kept). */
   markDark: string;
-  line: string;
-  lineDark: string;
+  /** Product line under the card (`RE LOS`…); `null` draws none. */
+  line: string | null;
+  lineDark: string | null;
   /** Present in the backend `availableApplications` payload. */
   active: boolean;
   /** Active and the backend URL is an absolute http(s) address. */
@@ -49,11 +50,11 @@ const ADMINISTRATION_CARD = {
   code: 'administration' as const,
   accent: 'var(--app-hr)',
   // The AOS artwork in one colour, like the Brooch logo: all blue in light, all white in dark
-  // (the AOS product grey is not Administration's colour).
+  // (the AOS product grey is not Administration's colour). No product line: it is not RE AOS.
   mark: '/images/apps/administration-mark.svg',
   markDark: '/images/apps/administration-mark-dark.svg',
-  line: '/images/apps/administration-line.svg',
-  lineDark: '/images/apps/administration-line-dark.svg',
+  line: null,
+  lineDark: null,
 };
 
 function entry(code: ProductCode, accent: string): CatalogueEntry {
