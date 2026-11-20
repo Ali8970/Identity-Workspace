@@ -16,6 +16,8 @@ export interface LauncherApplication {
   mark: string;
   /** Dark-theme mark (white Brooch wordmark, accent kept). */
   markDark: string;
+  /** The mark is the full Brooch logo with its tagline, drawn taller than a wordmark. */
+  markWithTagline: boolean;
   /** Product line under the card (`RE LOS`…); `null` draws none. */
   line: string | null;
   lineDark: string | null;
@@ -32,6 +34,7 @@ interface CatalogueEntry {
   accent: string;
   mark: string;
   markDark: string;
+  markWithTagline: boolean;
   line: string;
   lineDark: string;
 }
@@ -49,10 +52,11 @@ const CATALOGUE: readonly CatalogueEntry[] = [
 const ADMINISTRATION_CARD = {
   code: 'administration' as const,
   accent: 'var(--app-hr)',
-  // The AOS artwork in one colour, like the Brooch logo: all blue in light, all white in dark
-  // (the AOS product grey is not Administration's colour). No product line: it is not RE AOS.
+  // Identity's Brooch logo with its tagline (العقار صار أسهل): all blue in light, all white in
+  // dark. No product line: Administration is not an RE product.
   mark: '/images/apps/administration-mark.svg',
   markDark: '/images/apps/administration-mark-dark.svg',
+  markWithTagline: true,
   line: null,
   lineDark: null,
 };
@@ -63,6 +67,7 @@ function entry(code: ProductCode, accent: string): CatalogueEntry {
     accent,
     mark: `/images/apps/${code}-mark.svg`,
     markDark: `/images/apps/${code}-mark-dark.svg`,
+    markWithTagline: false,
     line: `/images/apps/${code}-line.svg`,
     lineDark: `/images/apps/${code}-line-dark.svg`,
   };

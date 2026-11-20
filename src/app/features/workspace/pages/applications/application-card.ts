@@ -88,10 +88,11 @@ import { LauncherApplication } from './application-catalogue';
             }
 
             <img
-              class="block h-6 w-[125px] shrink-0 object-contain object-right"
+              class="block h-6 w-[125px] shrink-0 object-contain object-right data-tagline:h-10 data-tagline:w-[128px]"
               [src]="markSrc()"
-              width="125"
-              height="24"
+              [attr.data-tagline]="app().markWithTagline ? '' : null"
+              [attr.width]="app().markWithTagline ? 128 : 125"
+              [attr.height]="app().markWithTagline ? 40 : 24"
               alt=""
             />
           </div>

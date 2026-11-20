@@ -169,6 +169,7 @@ describe('buildLauncherApps', () => {
       url: 'https://administration.brooch.example',
       mark: '/images/apps/administration-mark.svg',
       markDark: '/images/apps/administration-mark-dark.svg',
+      markWithTagline: true,
       line: null,
       lineDark: null,
     });

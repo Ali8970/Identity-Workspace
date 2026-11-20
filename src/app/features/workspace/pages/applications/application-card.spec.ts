@@ -10,6 +10,7 @@ function card(overrides: Partial<LauncherApplication>): LauncherApplication {
     accent: 'var(--app-los)',
     mark: '/images/apps/los-mark.svg',
     markDark: '/images/apps/los-mark-dark.svg',
+    markWithTagline: false,
     line: '/images/apps/los-line.svg',
     lineDark: '/images/apps/los-line-dark.svg',
     active: true,
@@ -48,11 +49,13 @@ describe('ApplicationCard', () => {
         code: 'administration',
         mark: '/images/apps/administration-mark.svg',
         markDark: '/images/apps/administration-mark-dark.svg',
+        markWithTagline: true,
         line: null,
         lineDark: null,
       }),
     );
     expect(images(root)).toContain('/images/apps/administration-mark.svg');
+    expect(root.querySelector('img[data-tagline]')?.getAttribute('height')).toBe('40');
     expect(images(root).some((src) => src.includes('-line'))).toBe(false);
   });
 });
