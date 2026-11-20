@@ -27,10 +27,10 @@ describe('ShellSidebar', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the white Brooch logo and every page with its label', async () => {
+  it('shows the white Brooch logo with its tagline and every page with its label', async () => {
     const el = await render(false);
     expect(el.querySelector('[data-ui="sidebar-logo"]')?.getAttribute('src')).toBe(
-      '/assets/brand/brooch-logo-white.svg',
+      '/assets/brand/brooch-logo-tagline-white.svg',
     );
     expect(Array.from(el.querySelectorAll('nav a')).map((a) => a.getAttribute('href'))).toEqual([
       '/applications',

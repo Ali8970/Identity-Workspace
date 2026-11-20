@@ -197,7 +197,7 @@ import { ShellNavGroup } from '../../layouts/shell-nav.model';
         >
           <img
             class="block h-[60px] w-[180px]"
-            src="/assets/brand/brooch-logo-white.svg"
+            src="/assets/brand/brooch-logo-tagline-white.svg"
             width="180"
             height="60"
             alt="Brooch"
