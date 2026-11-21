@@ -13,7 +13,16 @@ const angular = require('angular-eslint');
  */
 module.exports = tseslint.config(
   {
-    ignores: ['dist/**', '.angular/**', 'node_modules/**', 'e2e/**', 'playwright.config.ts'],
+    ignores: [
+      'dist/**',
+      '.angular/**',
+      'node_modules/**',
+      'coverage/**',
+      'test-results/**',
+      'playwright-report/**',
+      'e2e/**',
+      'playwright.config.ts',
+    ],
   },
   {
     files: ['**/*.ts'],
