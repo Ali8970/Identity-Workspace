@@ -4,7 +4,7 @@ import { installApiMocks } from './api-mocks';
 /**
  * Leak guard for in-app navigation (Chromium only — uses the DevTools protocol).
  * Visits every workspace page 25 times through the sidebar. After a warm-up of 5 cycles, DOM
- * nodes and event listeners must not grow at all and the JS heap only a little: on 21 Nov 2026
+ * nodes and event listeners must not increase at all and the JS heap only a little: on 21 Nov 2026
  * (production build) nodes and listeners were flat and the heap levelled off.
  */
 

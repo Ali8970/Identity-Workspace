@@ -2,12 +2,13 @@ import { expect, test } from '@playwright/test';
 import { installApiMocks, SessionMode } from './api-mocks';
 
 /**
- * What each screen does when its main data request fails. The expected behaviour is the
- * page's error panel (`app-error-panel`) instead of a skeleton that never ends.
+ * What each screen does when its main data request fails: the page's error panel instead of a
+ * skeleton that never ends (ACC-011 / Azure DevOps #3115). A refusal (403) says the user has no
+ * access and offers no retry; a server error or a dropped connection offers "Try again".
  *
- * Cases listed in KNOWN_FAILURES are ACC-011 / Azure DevOps #3115 as recorded on
- * 21 Nov 2026: they are marked `test.fail()`, so they pass while the bug exists and turn red
- * ("expected to fail but passed") the moment it is fixed — remove them from the list then.
+ * Until 22 Nov 2026 all 21 cases froze (`ResourceValueError`); they were recorded here as
+ * known failures and turned green with the fix. KNOWN_FAILURES is kept for future regressions
+ * that have to be recorded before they are fixed.
  */
 
 type Failure = '403' | '500' | 'offline';
@@ -28,14 +29,8 @@ const PAGES: { path: string; session: SessionMode; endpoint: string }[] = [
 
 const FAILURES: Failure[] = ['403', '500', 'offline'];
 
-/**
- * `${path} ${failure}` — see the header comment. Recorded 21 Nov 2026: every case stays on its
- * loading skeleton, and the console shows `ResourceValueError: Resource is currently in an error
- * state` (the template reads `resource.value()` while the resource is in error).
- */
-const KNOWN_FAILURES = new Set<string>(
-  PAGES.flatMap((target) => FAILURES.map((failure) => `${target.path} ${failure}`)),
-);
+/** `${path} ${failure}` cases marked `test.fail()` — see the header comment. */
+const KNOWN_FAILURES = new Set<string>([]);
 
 for (const target of PAGES) {
   for (const failure of FAILURES) {
@@ -85,11 +80,21 @@ for (const target of PAGES) {
       await page.goto(target.path);
       // The failure really reached the page — this test must not fail for the wrong reason.
       await expect.poll(() => failedRequests, { timeout: 10_000 }).toBeGreaterThan(0);
-      await expect(
-        page.locator('app-error-panel'),
-        `page errors: ${pageErrors.join(' | ') || 'none'}`,
-      ).toBeVisible({ timeout: 8_000 });
+      const panel = page.locator('app-error-panel');
+      await expect(panel, `page errors: ${pageErrors.join(' | ') || 'none'}`).toBeVisible({
+        timeout: 8_000,
+      });
       await expect(page.locator('.ui-skeleton')).toHaveCount(0);
+      // No stat cards: zeros for data that never arrived would read as facts.
+      await expect(page.locator('app-list-stats')).toHaveCount(0);
+      if (failure === '403') {
+        await expect(panel).toContainText("You don't have access to this page.");
+        await expect(panel.getByRole('button')).toHaveCount(0);
+      } else {
+        await expect(panel).toContainText('This list could not be loaded.');
+        await expect(panel.getByRole('button', { name: 'Try again' })).toBeVisible();
+      }
+      expect(pageErrors, 'no errors in the console').toEqual([]);
     });
   }
 }

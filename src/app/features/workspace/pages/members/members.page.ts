@@ -6,6 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { form, minLength, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
+import { failureStatus } from '../../../../core/error/error.model';
 import { ApplicationLabels } from '../../../../core/i18n/application-labels.service';
 import { permissionDisplayLabel } from '../../../../core/i18n/permission-label';
 import { LanguageService } from '../../../../core/i18n/language.service';
@@ -19,6 +20,7 @@ import { ListFilterBar } from '../../../../shared/ui/list-filter-bar/list-filter
 import type { ListStatCard } from '../../../../shared/ui/list-stats/list-stat-card';
 import { ListStats } from '../../../../shared/ui/list-stats/list-stats';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
+import { valueOr } from '../../../../shared/utils/resource-value';
 import {
   AddMemberFormValue,
   AddMemberResult,
@@ -33,6 +35,8 @@ import { MEMBER_STATUSES, MembersService } from '../../services/members.service'
 import { RoleGrantScope } from '../../services/roles.service';
 import { MemberInviteDialog } from './member-invite-dialog';
 import { MembersSkeleton } from './members.skeleton';
+
+const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [], teams: [] };
 
 @Component({
   selector: 'app-members-page',
@@ -68,16 +72,19 @@ import { MembersSkeleton } from './members.skeleton';
         }
       </app-page-header>
 
-      <div class="mb-4">
-        <app-list-stats [stats]="memberStats()" [loading]="loading()" />
-      </div>
+      @if (!loadFailed()) {
+        <div class="mb-4">
+          <app-list-stats [stats]="memberStats()" [loading]="loading()" />
+        </div>
+      }
 
       @if (showSkeleton()) {
         <app-members-skeleton [label]="'members.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
-          [title]="'common.loadFailed' | translate"
-          [retryLabel]="'common.retry' | translate"
+          [title]="(loadDenied() ? 'common.noAccess' : 'common.loadFailed') | translate"
+          [detail]="loadDenied() ? ('common.noAccessBody' | translate) : undefined"
+          [retryLabel]="loadDenied() ? undefined : ('common.retry' | translate)"
           (retry)="reload()"
         />
       } @else {
@@ -680,10 +687,10 @@ export class MembersPage {
     defaultValue: { roles: [], teams: [] } as { roles: RoleListItem[]; teams: TeamNode[] },
   });
 
-  protected readonly members = this.directory.value;
-  protected readonly roles = computed(() => this.lookups.value().roles);
+  protected readonly members = computed(() => valueOr(this.directory, [] as MemberListItem[]));
+  protected readonly roles = computed(() => valueOr(this.lookups, EMPTY_LOOKUPS).roles);
   protected readonly inviteCatalog = computed(() =>
-    this.membersService.inviteCatalog(this.roles(), this.lookups.value().teams),
+    this.membersService.inviteCatalog(this.roles(), valueOr(this.lookups, EMPTY_LOOKUPS).teams),
   );
   protected readonly loading = computed(
     () => this.lookups.isLoading() || (this.directory.isLoading() && !this.directory.hasValue()),
@@ -694,6 +701,11 @@ export class MembersPage {
   /** The error interceptor already raised the banner; this only offers the retry. */
   protected readonly loadFailed = computed(
     () => this.directory.status() === 'error' || this.lookups.status() === 'error',
+  );
+  /** A refusal: say so instead of offering a retry that can only be refused again. */
+  protected readonly loadDenied = computed(
+    () =>
+      failureStatus(this.directory.error()) === 403 || failureStatus(this.lookups.error()) === 403,
   );
 
   protected readonly busy = signal(false);

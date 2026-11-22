@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import { firstValueFrom, forkJoin, map, of } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
-import { BroochError, clientError } from '../../../../core/error/error.model';
+import { BroochError, clientError, failureStatus } from '../../../../core/error/error.model';
 import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { hasSubscription } from '../../../../enums/domain.enums';
 import { LanguageService } from '../../../../core/i18n/language.service';
@@ -16,7 +16,9 @@ import {
 } from '../../../../models/subscription.model';
 import { AuthLayout } from '../../../../shared/ui/auth-layout/auth-layout';
 import { BusyOverlay } from '../../../../shared/ui/busy-overlay/busy-overlay';
+import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
 import { durationLabel } from '../../../../shared/utils/format-duration';
+import { valueOr } from '../../../../shared/utils/resource-value';
 import { OnboardingStep } from '../../models/onboarding-feature.model';
 import { CheckoutStore } from '../../services/checkout.store';
 import { OnboardingCompletion } from '../../services/onboarding-completion.service';
@@ -57,6 +59,7 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
     AuthLayout,
     RouterLink,
     BusyOverlay,
+    ErrorPanel,
     OnboardingSkeleton,
     OnboardingStepper,
     PackageCard,
@@ -80,6 +83,13 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
 
       @if (showSkeleton()) {
         <app-onboarding-skeleton [step]="step()" [label]="'onboarding.loading' | translate" />
+      } @else if (loadFailed()) {
+        <app-error-panel
+          [title]="(loadDenied() ? 'common.noAccess' : 'common.loadFailed') | translate"
+          [detail]="loadDenied() ? ('common.noAccessBody' | translate) : undefined"
+          [retryLabel]="loadDenied() ? undefined : ('common.retry' | translate)"
+          (retry)="reload()"
+        />
       } @else if (step() === 'company') {
         <form class="auth-form auth-form--register" (submit)="saveCompany($event)" novalidate>
           <section class="auth-form__section" aria-labelledby="onboarding-company-heading">
@@ -285,19 +295,30 @@ export class OnboardingPage {
     defaultValue: NO_PACKAGE_STEP,
   });
 
-  protected readonly packages = computed(() => this.catalogue.value().packages);
+  protected readonly packages = computed(() => valueOr(this.catalogue, NO_PACKAGE_STEP).packages);
 
   /**
    * A purchase the server already opened. There is no endpoint to cancel one — the API exposes
    * pay, verify and the two retries, and nothing else — so it stands until `expiresAt`.
    */
-  protected readonly pendingOperation = computed(() => this.catalogue.value().pending);
+  protected readonly pendingOperation = computed(
+    () => valueOr(this.catalogue, NO_PACKAGE_STEP).pending,
+  );
 
   protected readonly loading = computed(
     () => this.tenant.isLoading() || this.catalogue.isLoading(),
   );
   /** The page skeleton, with the shared first-load / reload timing. */
   protected readonly showSkeleton = skeletonState(() => this.loading());
+  /** The error interceptor already raised the banner; this offers the retry. */
+  protected readonly loadFailed = computed(
+    () => this.tenant.status() === 'error' || this.catalogue.status() === 'error',
+  );
+  /** A refusal: say so instead of offering a retry that can only be refused again. */
+  protected readonly loadDenied = computed(
+    () =>
+      failureStatus(this.tenant.error()) === 403 || failureStatus(this.catalogue.error()) === 403,
+  );
 
   protected readonly busy = signal(false);
   protected readonly redirecting = signal(false);
@@ -307,8 +328,8 @@ export class OnboardingPage {
    * reloads while leaving edits in place until then.
    */
   protected readonly companyModel = linkedSignal(() => ({
-    arabicCompanyName: this.tenant.value()?.companyNameAr ?? '',
-    englishCompanyName: this.tenant.value()?.companyNameEn ?? '',
+    arabicCompanyName: valueOr(this.tenant, undefined)?.companyNameAr ?? '',
+    englishCompanyName: valueOr(this.tenant, undefined)?.companyNameEn ?? '',
   }));
 
   /**
@@ -391,7 +412,7 @@ export class OnboardingPage {
     // GET /tenant is the authority on whether the package step is already done — it also
     // catches a subscription activated in another tab.
     effect(() => {
-      const tenant = this.tenant.value();
+      const tenant = valueOr(this.tenant, undefined);
       if (tenant?.onboardingCompleted === true || hasSubscription(tenant?.onboardingState)) {
         this.leaveWizard();
       }
@@ -405,7 +426,7 @@ export class OnboardingPage {
     // would be waiting for the operation to expire. They stay, and the banner explains what is
     // actually possible.
     effect(() => {
-      const { subscribed, pending } = this.catalogue.value();
+      const { subscribed, pending } = valueOr(this.catalogue, NO_PACKAGE_STEP);
 
       if (subscribed) {
         this.leaveWizard();
@@ -441,6 +462,16 @@ export class OnboardingPage {
     // and let the effect above decide. `focus` events carry no `persisted` flag and are ignored.
     if ((event as PageTransitionEvent).persisted) {
       this.tenant.reload();
+    }
+  }
+
+  /** "Try again" on the error panel: re-read whatever failed. */
+  protected reload(): void {
+    if (this.tenant.status() === 'error') {
+      this.tenant.reload();
+    }
+    if (this.catalogue.status() === 'error') {
+      this.catalogue.reload();
     }
   }
 

@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
+import { failureStatus } from '../../../../core/error/error.model';
 import { ApplicationLabels } from '../../../../core/i18n/application-labels.service';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
@@ -12,6 +13,7 @@ import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
 import type { ListStatCard } from '../../../../shared/ui/list-stats/list-stat-card';
 import { ListStats } from '../../../../shared/ui/list-stats/list-stats';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
+import { valueOr } from '../../../../shared/utils/resource-value';
 import {
   MemberListItem,
   PermissionCatalogItem,
@@ -28,6 +30,11 @@ import {
 import { RolesSkeleton } from './roles.skeleton';
 
 type StatusFilter = '' | 'active' | 'inactive';
+
+const EMPTY_CATALOG: { roles: RoleListItem[]; permissions: PermissionCatalogItem[] } = {
+  roles: [],
+  permissions: [],
+};
 
 interface RoleNotice {
   key: string;
@@ -78,9 +85,11 @@ interface RoleNotice {
         }
       </app-page-header>
 
-      <div class="mb-4">
-        <app-list-stats [stats]="roleStats()" [loading]="initialLoading()" />
-      </div>
+      @if (!loadFailed()) {
+        <div class="mb-4">
+          <app-list-stats [stats]="roleStats()" [loading]="initialLoading()" />
+        </div>
+      }
 
       @if (notice(); as current) {
         <div
@@ -114,8 +123,9 @@ interface RoleNotice {
         <app-roles-skeleton [label]="'roles.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
-          [title]="'common.loadFailed' | translate"
-          [retryLabel]="'common.retry' | translate"
+          [title]="(loadDenied() ? 'common.noAccess' : 'common.loadFailed') | translate"
+          [detail]="loadDenied() ? ('common.noAccessBody' | translate) : undefined"
+          [retryLabel]="loadDenied() ? undefined : ('common.retry' | translate)"
           (retry)="reload()"
         />
       } @else {
@@ -399,10 +409,14 @@ export class RolesPage {
     },
   });
 
-  protected readonly roles = computed(() => this.catalog.value().roles);
-  protected readonly permissionCatalog = computed(() => this.catalog.value().permissions);
+  protected readonly roles = computed(() => valueOr(this.catalog, EMPTY_CATALOG).roles);
+  protected readonly permissionCatalog = computed(
+    () => valueOr(this.catalog, EMPTY_CATALOG).permissions,
+  );
   protected readonly initialLoading = computed(() => this.catalog.status() === 'loading');
   protected readonly loadFailed = computed(() => this.catalog.status() === 'error');
+  /** A refusal: say so instead of offering a retry that can only be refused again. */
+  protected readonly loadDenied = computed(() => failureStatus(this.catalog.error()) === 403);
 
   protected readonly canManage = computed(() => this.rolesService.canManageRoles());
   protected readonly canReadMembers = computed(() => this.rolesService.canReadMembers());
