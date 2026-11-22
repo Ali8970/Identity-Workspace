@@ -335,4 +335,36 @@ describe('PaymentResultPage', () => {
       expect(notice().pending()).toBe(false);
     });
   });
+
+  describe('a purchase started on the Subscription page', () => {
+    beforeEach(() =>
+      sessionStorage.setItem(
+        'brooch.onboarding.checkout',
+        JSON.stringify({ packageId: 'pkg-1', operationId: OPERATION_ID, flow: 'subscription' }),
+      ),
+    );
+    afterEach(() => sessionStorage.clear());
+
+    it('speaks of the new term, not a new workspace, and finishes on the subscription', () => {
+      const fixture = render(() => of(COMPLETED));
+
+      expect(heading(fixture)).toBe('subscription.result.completed.title');
+      button(fixture, 'onboarding.result.continueToSignIn').click();
+      expect(TestBed.inject(OnboardingCompletion).finish).toHaveBeenCalledWith(
+        { requiresReauthentication: true, completionUrl: null },
+        '/subscription',
+      );
+    });
+
+    it('leads back to the subscription after a failed payment, not to the packages', () => {
+      const fixture = render(() =>
+        of(status({ status: 'PaymentFailed', paymentState: 'Failed', canRetryPayment: false })),
+      );
+
+      button(fixture, 'subscription.backToSubscription').click();
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/subscription'], {
+        replaceUrl: true,
+      });
+    });
+  });
 });

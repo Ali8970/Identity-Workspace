@@ -14,6 +14,7 @@ import {
   SubscriptionOperationStatusView,
   SubscriptionPaymentResult,
   SubscriptionProvisioningRetryResult,
+  SubscriptionRenewalPreviewView,
   SubscriptionRetryPaymentResult,
   VerifySubscriptionPaymentRequest,
 } from '../../models/subscription.model';
@@ -47,6 +48,18 @@ export class SubscriptionApi {
   current(): Observable<CurrentSubscriptionView> {
     return this.http
       .get<ApiResponse<CurrentSubscriptionView>>(API_ROUTES.currentSubscription, {
+        withCredentials: true,
+      })
+      .pipe(unwrapData());
+  }
+
+  /**
+   * Whether the current term can be renewed now, and what a renewal on today's package terms
+   * would change. Read-only and safe to repeat; failures reach the global banner like any read.
+   */
+  renewalPreview(): Observable<SubscriptionRenewalPreviewView> {
+    return this.http
+      .get<ApiResponse<SubscriptionRenewalPreviewView>>(API_ROUTES.subscriptionRenewalPreview, {
         withCredentials: true,
       })
       .pipe(unwrapData());

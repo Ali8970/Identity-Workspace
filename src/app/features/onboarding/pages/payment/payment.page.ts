@@ -67,7 +67,9 @@ const COUNTDOWN_TICK_MS = 30_000;
         <p class="auth-form__lead">{{ 'onboarding.payment.subtitle' | translate }}</p>
       </header>
 
-      <app-onboarding-stepper current="payment" />
+      @if (!fromSubscription) {
+        <app-onboarding-stepper current="payment" />
+      }
 
       @if (operation(); as op) {
         <dl class="auth-pay-summary">
@@ -122,7 +124,10 @@ const COUNTDOWN_TICK_MS = 30_000;
 
         <p class="auth-form__register">
           <button class="auth-form__link" type="button" (click)="backToPackages()">
-            {{ 'onboarding.payment.backToPackages' | translate }}
+            {{
+              (fromSubscription ? 'subscription.backToSubscription' : 'onboarding.payment.backToPackages')
+                | translate
+            }}
           </button>
         </p>
       } @else {
@@ -156,6 +161,12 @@ export class PaymentPage {
    */
   private readonly operationId =
     this.route.snapshot.queryParamMap.get('operationId') ?? this.checkout.operationId();
+
+  /**
+   * A renewal or a package change from the workspace Subscription page. It has no wizard to
+   * show and nothing to go back to but the subscription, so both lead there instead.
+   */
+  protected readonly fromSubscription = this.route.snapshot.data['flow'] === 'subscription';
 
   protected readonly operation = signal<SubscriptionOperationStatusView | null>(null);
   protected readonly paying = signal(false);
@@ -195,7 +206,9 @@ export class PaymentPage {
 
   constructor() {
     if (this.operationId === null) {
-      void this.router.navigate(['/onboarding/package'], { replaceUrl: true });
+      void this.router.navigate([this.fromSubscription ? '/subscription' : '/onboarding/package'], {
+        replaceUrl: true,
+      });
       return;
     }
 
@@ -341,6 +354,10 @@ export class PaymentPage {
    * make this link a dead end with no escape until the payment window expired.
    */
   protected backToPackages(): void {
+    if (this.fromSubscription) {
+      void this.router.navigate(['/subscription'], { replaceUrl: true });
+      return;
+    }
     if (this.session.onboardingCompleted()) {
       void this.router.navigate(['/applications'], { replaceUrl: true });
       return;

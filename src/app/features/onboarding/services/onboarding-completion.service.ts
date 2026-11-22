@@ -41,7 +41,7 @@ export class OnboardingCompletion {
    * absolute, so it needs a full-page navigation rather than the router. Anything else falls
    * back to the local login route.
    */
-  finish(outcome: CompletionOutcome): void {
+  finish(outcome: CompletionOutcome, landing = '/applications?onboarded=1'): void {
     if (this.settled) {
       return;
     }
@@ -52,13 +52,13 @@ export class OnboardingCompletion {
     this.checkout.clear();
 
     if (!outcome.requiresReauthentication) {
-      // No login page on this path — the applications page shows its own welcome, so the
-      // notice must not linger and greet a later, unrelated sign-in in this tab.
+      // No login page on this path — the landing page shows its own welcome, so the notice
+      // must not linger and greet a later, unrelated sign-in in this tab.
       this.onboardedNotice.clear();
       // The session survives, but the tenant it describes has just changed status. A full load
       // re-bootstraps /me rather than entering the shell on a stale payload. `replace`, not
-      // `assign`: the wizard must not stay on the history stack.
-      window.location.replace('/applications?onboarded=1');
+      // `assign`: the payment screens must not stay on the history stack.
+      window.location.replace(landing);
       return;
     }
 

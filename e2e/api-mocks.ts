@@ -18,6 +18,8 @@ const PERMISSIONS = [
   'identity.permissions.read',
   'tenant.teams.read',
   'tenant.teams.manage',
+  'subscription.subscriptions.read',
+  'subscription.subscriptions.manage',
 ];
 
 function envelope(data: unknown) {
@@ -294,20 +296,26 @@ function packages() {
       descriptionEn: 'Try Brooch with no card',
       price: 0,
       currency: 'SAR',
-      billingPeriod: 'Month',
       durationMonths: 1,
       isFree: true,
       requiresPayment: false,
       isTrialAvailable: true,
-      trialPeriodDays: 14,
+      trialPeriodDays: null,
       displayOrder: 1,
       includedApplications: ['account'],
       features: [
-        { code: 'members', nameAr: 'الأعضاء', nameEn: 'Members', isEnabled: true, limit: 5 },
+        { code: 'members', nameAr: 'الأعضاء', nameEn: 'Members', limit: 5 },
       ],
       limits: { members: 5 },
       isAvailable: true,
       disabledReason: null,
+      isFreeTrial: true,
+      priceExcludingVat: 0,
+      vatAmount: 0,
+      vatRatePercent: 15,
+      monthlySubtotal: null,
+      basePrice: 0,
+      discountAmount: 0,
     },
     {
       packageId: PACKAGE_PAID,
@@ -318,7 +326,6 @@ function packages() {
       descriptionEn: 'For teams that need CRM',
       price: 199,
       currency: 'SAR',
-      billingPeriod: 'Month',
       durationMonths: 1,
       isFree: false,
       requiresPayment: true,
@@ -327,13 +334,119 @@ function packages() {
       displayOrder: 2,
       includedApplications: ['account', 'crm'],
       features: [
-        { code: 'members', nameAr: 'الأعضاء', nameEn: 'Members', isEnabled: true, limit: 25 },
+        { code: 'members', nameAr: 'الأعضاء', nameEn: 'Members', limit: 25 },
       ],
       limits: { members: 25 },
       isAvailable: true,
       disabledReason: null,
+      isFreeTrial: false,
+      priceExcludingVat: 173.04,
+      vatAmount: 25.96,
+      vatRatePercent: 15,
+      monthlySubtotal: 199,
+      basePrice: 199,
+      discountAmount: 0,
     },
   ];
+}
+
+/** The active company's term: Growth, renewal open (the visual clock is 2026-09-22). */
+function subscriptionTerm() {
+  return {
+    subscriptionId: 'sub-1',
+    type: 'Paid',
+    status: 'Active',
+    effectiveStatus: 'Active',
+    allowsAccess: true,
+    origin: 'Initial',
+    startsAt: '2025-10-10T00:00:00.000Z',
+    endsAt: '2026-10-10T00:00:00.000Z',
+    trialEndsAt: null,
+    graceEndsAt: null,
+    activatedAt: '2025-10-10T00:00:00.000Z',
+    package: {
+      packageId: PACKAGE_PAID,
+      nameEn: 'Growth',
+      nameAr: 'النمو',
+      descriptionEn: null,
+      descriptionAr: null,
+      price: 17010,
+      currency: 'SAR',
+      durationMonths: 12,
+      isFree: false,
+      requiresPayment: true,
+      priceExcludingVat: 14791.3,
+      vatAmount: 2218.7,
+      vatRatePercent: 15,
+      isFreeTrial: false,
+    },
+    includedApplications: ['account', 'crm'],
+    features: [{ code: 'members', nameAr: 'الأعضاء', nameEn: 'Members', limit: 25 }],
+    limits: { members: 25 },
+    commercialTerms: null,
+  };
+}
+
+function renewalPreview() {
+  const current = {
+    packageId: PACKAGE_PAID,
+    nameEn: 'Growth',
+    nameAr: 'النمو',
+    durationMonths: 12,
+    price: 17010,
+    currency: 'SAR',
+    applications: ['account', 'crm'],
+    limits: { members: 25 },
+  };
+  return {
+    subscriptionId: 'sub-1',
+    canRenew: true,
+    blockedReason: null,
+    renewalOpensAt: '2026-09-10T00:00:00.000Z',
+    current,
+    renewal: { ...current, price: 20250, limits: { members: 30 } },
+    renewalCommercialTerms: {
+      packageId: PACKAGE_PAID,
+      nameEn: 'Growth',
+      nameAr: 'النمو',
+      isFreeTrial: false,
+      subscriptionType: 'Paid',
+      durationMonths: 12,
+      currency: 'SAR',
+      lines: [],
+      monthlyApplicationSubtotal: 1000,
+      monthlyQuantitySubtotal: 875,
+      monthlySubtotal: 1875,
+      basePrice: 22500,
+      discountPercent: 10,
+      discountAmount: 2250,
+      suggestedPrice: 20250,
+      finalPriceOverride: null,
+      finalPrice: 20250,
+      vatRatePercent: 15,
+      priceExcludingVat: 17608.7,
+      vatAmount: 2641.3,
+      applications: ['account', 'crm'],
+      quantityLimits: { members: 30 },
+      quotedAt: '2026-09-22T12:00:00.000Z',
+    },
+    addedApplications: [],
+    removedApplications: [],
+    limitChanges: [
+      {
+        featureCode: 'members',
+        nameEn: 'Members',
+        nameAr: 'الأعضاء',
+        currentLimit: 25,
+        renewalLimit: 30,
+        isAdded: false,
+        isRemoved: false,
+      },
+    ],
+    excludedFeatures: [],
+    priceChanged: true,
+    durationChanged: false,
+  };
 }
 
 function operation(id: string) {
@@ -563,10 +676,14 @@ export async function installApiMocks(page: Page, mode: SessionMode): Promise<vo
       await fulfill(route, 200, envelope(packages()));
       return;
     }
+    if (path.endsWith('/subscriptions/renewal-preview')) {
+      await fulfill(route, 200, envelope(renewalPreview()));
+      return;
+    }
     if (path.endsWith('/subscriptions/current')) {
       await fulfill(route, 200, envelope({
-        subscription: null,
-        hasActiveSubscription: false,
+        subscription: mode === 'active' ? subscriptionTerm() : null,
+        hasActiveSubscription: mode === 'active',
         pendingOperation: null,
         pendingPayment: null,
       }));

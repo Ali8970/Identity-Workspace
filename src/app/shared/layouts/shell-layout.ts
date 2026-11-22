@@ -182,6 +182,9 @@ export class ShellLayout {
     if (this.canReadTeams()) {
       admin.push({ route: '/teams', labelKey: 'shell.teams', icon: 'teams' });
     }
+    if (this.canReadSubscription()) {
+      admin.push({ route: '/subscription', labelKey: 'shell.subscription', icon: 'subscription' });
+    }
 
     const groups: ShellNavGroup[] = [{ labelKey: 'shell.nav.workspace', items: personal }];
     if (admin.length > 0) {
@@ -221,6 +224,13 @@ export class ShellLayout {
 
   protected canReadRoles(): boolean {
     return this.session.hasPermission(PERMISSIONS.rolesRead);
+  }
+
+  protected canReadSubscription(): boolean {
+    return (
+      this.session.hasPermission(PERMISSIONS.subscriptionsRead) ||
+      this.session.hasPermission(PERMISSIONS.subscriptionsManage)
+    );
   }
 
   protected canReadTeams(): boolean {

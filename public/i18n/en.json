@@ -177,6 +177,7 @@
     "teams": "Organization",
     "myAccess": "My access",
     "account": "Account",
+    "subscription": "Subscription",
     "logout": "Sign out all devices",
     "language": "Language",
     "switchCompany": "Switch company",
@@ -903,15 +904,13 @@
     "noPackages": "No packages are available right now. Contact support or try again later.",
     "package": {
       "free": "Free",
-      "pricePerPeriod": "{{amount}} / {{period}}",
-      "trial": "Includes a {{days}}-day free trial",
-      "period": {
-        "monthly": "month",
-        "quarterly": "quarter",
-        "yearly": "year",
-        "annual": "year",
-        "months": "{{count}} months"
-      },
+      "paidTerms": "for {{term}} · VAT included",
+      "freeTerms": "for {{term}}",
+      "trialTerms": "Free trial for {{term}} · no card needed",
+      "vatIncluded": "Includes VAT {{vat}} ({{rate}})",
+      "vatAndMonthly": "Includes VAT {{vat}} ({{rate}}) · features worth {{monthly}} a month",
+      "freeTrialBadge": "Free trial · one per company",
+      "saveBadge": "Includes {{amount}} off",
       "disabled": {
         "default": "This package cannot be selected right now.",
         "alreadyCurrent": "This is already your current package.",
@@ -1086,6 +1085,126 @@
       }
     }
   },
+  "subscription": {
+    "title": "Subscription",
+    "lead": "Your company’s package, what it includes, and how to renew it.",
+    "loading": "Loading the subscription",
+    "loadFailed": "The subscription could not be loaded",
+    "loadFailedBody": "Check your connection and try again.",
+    "noAccess": "You can’t see the subscription",
+    "noAccessBody": "Ask a company owner for the permission to view the subscription.",
+    "currentPlan": "Current package",
+    "applications": "Included applications",
+    "pricePaid": "Price paid",
+    "term": "Term",
+    "ends": "Ends",
+    "limits": "Limits",
+    "noLimits": "No limits listed",
+    "termUsed": "Time used in the current term",
+    "started": "Started {{date}}",
+    "timeLeft": "{{days}} left",
+    "freeTrial": "Free trial",
+    "noEnd": "No end date",
+    "notSet": "Not set",
+    "status": {
+      "PendingActivation": "Activating",
+      "Trial": "Free trial",
+      "Active": "Active",
+      "GracePeriod": "Grace period",
+      "PastDue": "Past due",
+      "Suspended": "Suspended",
+      "Expired": "Expired",
+      "Canceled": "Canceled"
+    },
+    "renewTitle": "Renew {{name}}",
+    "renewLead": "Renewing adds {{term}} to your end date, so no day is lost: access runs until {{date}}.",
+    "trialTitle": "Free trial",
+    "badge": {
+      "pending": "Payment pending",
+      "open": "Renewal open",
+      "soon": "Opens {{date}}",
+      "blocked": "Can’t renew"
+    },
+    "pendingText": "A purchase was started and its payment is not finished. Continue where you left off; it is kept for you.",
+    "continuePayment": "Continue payment",
+    "renewalLoading": "Loading the renewal",
+    "renewalFailed": "The renewal details could not be loaded.",
+    "choosePackage": "Choose a package",
+    "askOwner": "Only a company owner can do this. Ask an owner of your company.",
+    "trialText": "A free trial can’t be renewed. Choose a package before it ends on {{date}}; the package starts right away and replaces the trial.",
+    "permanentText": "This free package has no end date, so there is nothing to renew.",
+    "inactiveText": "{{name}} is no longer offered, so it can’t be renewed. Your access continues until {{date}}. Contact Brooch support to move to another package.",
+    "blockedText": "This subscription can’t be renewed. Contact Brooch support if you need more time.",
+    "renewalPrice": "Renewal price",
+    "renewalPriceFor": "Renewal price for {{term}}",
+    "priceNote": "VAT included · today’s prices",
+    "renewFrom": "Renew from {{date}}",
+    "renewFor": "Renew for {{price}}",
+    "renewFree": "Renew",
+    "whatChanges": "What changes when you renew",
+    "noChanges": "Nothing changes: same applications, limits and price.",
+    "change": {
+      "price": "Price",
+      "term": "Term",
+      "fromTo": "{{from}} → {{to}}",
+      "added": "Added",
+      "removed": "Removed",
+      "notIncluded": "No longer included"
+    },
+    "breakdown": "See how the price is calculated",
+    "monthlyFeatures": "Monthly features",
+    "timesTerm": "× {{term}}",
+    "discount": "Package discount {{rate}}",
+    "packagePrice": "Package price",
+    "total": "Total",
+    "excludingVat": "Excluding VAT",
+    "vat": "VAT {{rate}}",
+    "confirm": {
+      "title": "Renew the subscription?",
+      "paidBody": "You pay {{price}} on the next screen. Nothing changes until the payment goes through; then {{name}} runs until {{date}}.",
+      "freeBody": "Renewing {{name}} is free. It then runs until {{date}}.",
+      "action": "Continue"
+    },
+    "updated": {
+      "title": "Subscription updated",
+      "body": "Your new term is active."
+    },
+    "noneTitle": "No subscription yet",
+    "noneBody": "Choose a package to start using Brooch applications.",
+    "backToSubscription": "Back to subscription",
+    "packages": {
+      "title": "Choose a package",
+      "lead": "Prices include VAT and cover the whole term. You can see what each package includes before you pay.",
+      "loading": "Loading the packages",
+      "loadFailed": "The packages could not be loaded",
+      "noAccess": "You can’t choose a package",
+      "emptyTitle": "No packages to choose from",
+      "emptyBody": "No package is offered to your company right now. Contact Brooch support.",
+      "toPayment": "Continue to payment",
+      "start": "Continue",
+      "hintNone": "Choose a package to continue.",
+      "hintPay": "You pay on the next step.",
+      "hintFree": "Nothing to pay. The package starts now."
+    },
+    "result": {
+      "provisioning": {
+        "title": "Payment confirmed",
+        "body": "We are applying your new term now. This page updates on its own."
+      },
+      "provisioningStalled": {
+        "title": "Still applying your new term",
+        "body": "Your payment is confirmed and will not be taken again. Applying it is taking longer than expected."
+      },
+      "completed": {
+        "title": "Subscription updated",
+        "body": "Your payment went through and your new term is active. Your team keeps working without a break."
+      },
+      "provisioningFailed": {
+        "title": "Almost there",
+        "body": "Your payment went through and will not be taken again. Applying your new term did not finish — you can resume it here."
+      }
+    }
+  },
   "common": {
     "backToLogin": "Back to sign in",
     "required": "Required",
@@ -1101,7 +1220,23 @@
     "yes": "Yes",
     "no": "No",
     "apply": "Apply",
-    "clear": "Clear"
+    "clear": "Clear",
+    "months": {
+      "zero": "{{count}} months",
+      "one": "{{count}} month",
+      "two": "{{count}} months",
+      "few": "{{count}} months",
+      "many": "{{count}} months",
+      "other": "{{count}} months"
+    },
+    "days": {
+      "zero": "{{count}} days",
+      "one": "{{count}} day",
+      "two": "{{count}} days",
+      "few": "{{count}} days",
+      "many": "{{count}} days",
+      "other": "{{count}} days"
+    }
   },
   "ui": {
     "skipToContent": "Skip to content",

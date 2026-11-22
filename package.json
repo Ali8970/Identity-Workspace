@@ -14,7 +14,8 @@
     "check:app-shell": "node scripts/check-app-shell.mjs",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
-    "start:dev:trusted": "ng serve --host dev.account.brooch.sa --port 4300 --ssl --ssl-cert ../.certs/brooch-dev.crt --ssl-key ../.certs/brooch-dev.key"
+    "start:dev:trusted": "ng serve --host dev.account.brooch.sa --port 4300 --ssl --ssl-cert ../.certs/brooch-dev.crt --ssl-key ../.certs/brooch-dev.key",
+    "start:local": "ng serve --configuration local --host dev.account.brooch.sa --port 4300 --ssl --ssl-cert ../.certs/brooch-dev.crt --ssl-key ../.certs/brooch-dev.key"
   },
   "private": true,
   "packageManager": "npm@11.6.1",

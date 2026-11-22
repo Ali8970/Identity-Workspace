@@ -53,6 +53,7 @@ export const API_ROUTES = {
   availablePackages: `${base}/subscriptions/available-packages`,
   subscriptions: `${base}/subscriptions`,
   currentSubscription: `${base}/subscriptions/current`,
+  subscriptionRenewalPreview: `${base}/subscriptions/renewal-preview`,
   subscriptionOperation: (operationId: string) =>
     `${base}/subscription-operations/${operationId}`,
   paySubscriptionOperation: (operationId: string) =>

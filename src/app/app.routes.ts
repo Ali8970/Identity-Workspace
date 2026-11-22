@@ -78,6 +78,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/onboarding/pages/payment/payment.page').then((m) => m.PaymentPage),
   },
+  {
+    // The card step of a renewal or a package change started on the Subscription page. Not
+    // behind onboardingCompleteGuard: the company is already subscribed, which is the point.
+    path: 'subscription/payment',
+    canActivate: [authGuard],
+    data: { flow: 'subscription' },
+    loadComponent: () =>
+      import('./features/onboarding/pages/payment/payment.page').then((m) => m.PaymentPage),
+  },
   // Payment results — the four paths the backend builds its callbacks against. Deliberately
   // OUTSIDE onboardingCompleteGuard: a verified payment flips the tenant to active, and that
   // guard would bounce the payer away from their own result.
@@ -156,6 +165,20 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/workspace/pages/my-access/my-access.page').then(
                 (m) => m.MyAccessPage,
+              ),
+          },
+          {
+            path: 'subscription',
+            loadComponent: () =>
+              import('./features/workspace/pages/subscription/subscription.page').then(
+                (m) => m.SubscriptionPage,
+              ),
+          },
+          {
+            path: 'subscription/packages',
+            loadComponent: () =>
+              import('./features/workspace/pages/subscription-packages/subscription-packages.page').then(
+                (m) => m.SubscriptionPackagesPage,
               ),
           },
           {

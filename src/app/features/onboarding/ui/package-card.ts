@@ -3,6 +3,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { AvailablePackageView } from '../../../models/subscription.model';
 import { formatMoney } from '../../../shared/utils/format-money';
+import { formatMonths } from '../../../shared/utils/format-months';
+import { formatPercent } from '../../../shared/utils/format-number';
 
 /**
  * One row of the priced catalogue.
@@ -36,6 +38,10 @@ import { formatMoney } from '../../../shared/utils/format-money';
       <span class="auth-package-card__body">
         <span class="auth-package-card__name">{{ name() }}</span>
         <span class="auth-package-card__price">{{ price() }}</span>
+        <span class="auth-package-card__desc">{{ terms() }}</span>
+        @if (vatLine(); as line) {
+          <span class="auth-package-card__desc">{{ line }}</span>
+        }
 
         @if (description()) {
           <span class="auth-package-card__desc">{{ description() }}</span>
@@ -49,9 +55,13 @@ import { formatMoney } from '../../../shared/utils/format-money';
           </span>
         }
 
-        @if (trialDays(); as days) {
+        @if (package().isFreeTrial) {
           <span class="auth-package-card__badge">
-            {{ 'onboarding.package.trial' | translate: { days } }}
+            {{ 'onboarding.package.freeTrialBadge' | translate }}
+          </span>
+        } @else if (saving(); as amount) {
+          <span class="auth-package-card__badge">
+            {{ 'onboarding.package.saveBadge' | translate: { amount } }}
           </span>
         }
 
@@ -89,7 +99,8 @@ export class PackageCard {
   );
 
   /**
-   * Free is a server fact (`isFree`), not an observation about the price.
+   * The whole-term price, VAT included. Free is a server fact (`isFree`), not an observation
+   * about the price.
    *
    * `TranslateService.instant` is not reactive, so the current language is read from the
    * signal here — that is what re-runs this on a language switch.
@@ -97,20 +108,46 @@ export class PackageCard {
   protected readonly price = computed(() => {
     const pkg = this.package();
     const language = this.language.current();
-    if (pkg.isFree) {
-      return this.translate.instant('onboarding.package.free') as string;
-    }
-    return this.translate.instant('onboarding.package.pricePerPeriod', {
-      amount: formatMoney(pkg.price, pkg.currency, language),
-      period: this.billingPeriod(pkg),
-    }) as string;
+    return pkg.isFree
+      ? (this.translate.instant('onboarding.package.free') as string)
+      : formatMoney(pkg.price, pkg.currency, language);
   });
 
-  /** Only shown when the server says a trial actually applies to this package. */
-  protected readonly trialDays = computed(() => {
+  /** What the price covers: the term, and whether a card is needed. */
+  protected readonly terms = computed(() => {
     const pkg = this.package();
-    return pkg.isTrialAvailable && pkg.trialPeriodDays && pkg.trialPeriodDays > 0
-      ? pkg.trialPeriodDays
+    const term = formatMonths(this.translate, pkg.durationMonths, this.language.current());
+    const key = pkg.isFreeTrial
+      ? 'onboarding.package.trialTerms'
+      : pkg.isFree
+        ? 'onboarding.package.freeTerms'
+        : 'onboarding.package.paidTerms';
+    return this.translate.instant(key, { term }) as string;
+  });
+
+  /** The VAT inside the price and what the features are worth a month, as the server priced them. */
+  protected readonly vatLine = computed(() => {
+    const pkg = this.package();
+    const language = this.language.current();
+    if (pkg.isFree || pkg.vatAmount === null || pkg.vatRatePercent === null) {
+      return null;
+    }
+    const vat = formatMoney(pkg.vatAmount, pkg.currency, language);
+    const rate = formatPercent(pkg.vatRatePercent, language);
+    return pkg.monthlySubtotal
+      ? (this.translate.instant('onboarding.package.vatAndMonthly', {
+          vat,
+          rate,
+          monthly: formatMoney(pkg.monthlySubtotal, pkg.currency, language),
+        }) as string)
+      : (this.translate.instant('onboarding.package.vatIncluded', { vat, rate }) as string);
+  });
+
+  /** The package discount, when the server applied one. */
+  protected readonly saving = computed(() => {
+    const pkg = this.package();
+    return !pkg.isFree && pkg.discountAmount
+      ? formatMoney(pkg.discountAmount, pkg.currency, this.language.current())
       : null;
   });
 
@@ -129,21 +166,4 @@ export class PackageCard {
     const fallback = this.translate.instant('onboarding.package.disabled.default') as string;
     return reason ? this.language.labelOr(`onboarding.package.disabled.${reason}`, fallback) : fallback;
   });
-
-  /**
-   * `billingPeriod` is the server's own word. It is mapped where recognised, and otherwise
-   * stated as the duration the response gives — the label is never invented.
-   */
-  private billingPeriod(pkg: AvailablePackageView): string {
-    const known = this.language.labelOr(
-      `onboarding.package.period.${pkg.billingPeriod.toLowerCase()}`,
-      '',
-    );
-    if (known !== '') {
-      return known;
-    }
-    return this.translate.instant('onboarding.package.period.months', {
-      count: pkg.durationMonths,
-    }) as string;
-  }
 }

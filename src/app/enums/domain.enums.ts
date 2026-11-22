@@ -97,6 +97,16 @@ export type PackageDisabledReason =
   | 'trialAlreadyRedeemed'
   | 'downgradeNotSupported';
 
+/** Why GET /subscriptions/renewal-preview says the current term cannot be renewed now. */
+export type RenewalBlockedReason =
+  | 'notRenewable'
+  | 'renewalNotYetAllowed'
+  | 'packageInactive'
+  | 'packageUnavailable';
+
+/** How a term or a purchase came about. */
+export type SubscriptionOrigin = 'Initial' | 'Renewal';
+
 const TERMINAL_OPERATION_STATUSES: readonly SubscriptionOperationStatus[] = [
   'Completed',
   'ActivationFailed',

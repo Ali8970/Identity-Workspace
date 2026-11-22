@@ -103,6 +103,12 @@ const FULL_LOADS: { path: string; session: SessionMode; expected: string[] }[] =
   { path: '/teams', session: 'active', expected: [...BOOT, 'GET /teams/tree'] },
   { path: '/my-access', session: 'active', expected: [...BOOT, 'GET /me/access'] },
   {
+    // The renewal preview waits for the term: a company without one has nothing to preview.
+    path: '/subscription',
+    session: 'active',
+    expected: [...BOOT, 'GET /subscriptions/current', 'GET /subscriptions/renewal-preview'],
+  },
+  {
     // /me/companies twice: the session boot and the Account page itself (PERF-04).
     path: '/account',
     session: 'active',

@@ -108,6 +108,10 @@ import { ShellNavGroup } from '../../layouts/shell-nav.model';
               stroke-linejoin="round"
             />
           }
+          @case ('subscription') {
+            <rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+            <path d="M2 6.5h12M4.5 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          }
           @case ('account') {
             <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4" />
             <path

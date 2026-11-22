@@ -22,4 +22,6 @@ export const PERMISSIONS = {
   permissionsRead: 'identity.permissions.read',
   teamsRead: 'tenant.teams.read',
   teamsManage: 'tenant.teams.manage',
+  subscriptionsRead: 'subscription.subscriptions.read',
+  subscriptionsManage: 'subscription.subscriptions.manage',
 } as const;

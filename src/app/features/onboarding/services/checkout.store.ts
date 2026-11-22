@@ -6,7 +6,10 @@ import { PaymentConfiguration } from '../../../models/subscription.model';
  *
  * A paid checkout leaves the app entirely for the provider's 3DS challenge, and each wizard
  * step is its own routed component. Two breadcrumbs survive that round trip in
- * `sessionStorage`: which package was chosen and which purchase is in flight.
+ * `sessionStorage`: which package was chosen and which purchase is in flight. A third says where
+ * the purchase started — onboarding or the workspace Subscription page — because the provider
+ * always returns to the same `/onboarding/payment-return` path and the result screen must send
+ * a renewing owner back to their subscription, not into the onboarding wizard.
  *
  * This is not journey state. Progress is always re-read from the server (`GET /tenant`,
  * `GET /subscriptions/current`, `GET /subscription-operations/{id}`); the operation id is only
@@ -18,12 +21,16 @@ import { PaymentConfiguration } from '../../../models/subscription.model';
  */
 const STORAGE_KEY = 'brooch.onboarding.checkout';
 
+/** Where a purchase started, and so where its screens lead back to. */
+export type CheckoutFlow = 'onboarding' | 'subscription';
+
 interface CheckoutBreadcrumb {
   packageId: string | null;
   operationId: string | null;
+  flow: CheckoutFlow;
 }
 
-const EMPTY: CheckoutBreadcrumb = { packageId: null, operationId: null };
+const EMPTY: CheckoutBreadcrumb = { packageId: null, operationId: null, flow: 'onboarding' };
 
 @Service()
 export class CheckoutStore {
@@ -32,21 +39,26 @@ export class CheckoutStore {
 
   readonly packageId = computed(() => this.breadcrumb().packageId);
   readonly operationId = computed(() => this.breadcrumb().operationId);
+  readonly flow = computed(() => this.breadcrumb().flow);
   readonly paymentConfiguration = this.configuration.asReadonly();
 
   /** A new choice invalidates any operation opened for the previous one. */
-  selectPackage(packageId: string): void {
-    this.write({ packageId, operationId: null });
+  selectPackage(packageId: string, flow: CheckoutFlow = 'onboarding'): void {
+    this.write({ packageId, operationId: null, flow });
     this.configuration.set(null);
   }
 
   /**
    * Records a purchase the server has opened. Called before anything else that could navigate:
    * from here on a real operation exists, and the 3DS return leg needs its id even if this tab
-   * is replaced.
+   * is replaced. A reopened attempt keeps the flow it started in.
    */
-  openOperation(operationId: string, configuration: PaymentConfiguration | null): void {
-    this.write({ packageId: this.packageId(), operationId });
+  openOperation(
+    operationId: string,
+    configuration: PaymentConfiguration | null,
+    flow: CheckoutFlow = this.flow(),
+  ): void {
+    this.write({ packageId: this.packageId(), operationId, flow });
     this.configuration.set(configuration);
   }
 
@@ -71,6 +83,7 @@ function readBreadcrumb(): CheckoutBreadcrumb {
     return {
       packageId: typeof parsed.packageId === 'string' ? parsed.packageId : null,
       operationId: typeof parsed.operationId === 'string' ? parsed.operationId : null,
+      flow: parsed.flow === 'subscription' ? 'subscription' : 'onboarding',
     };
   } catch {
     return EMPTY;

@@ -10,6 +10,7 @@ import { AccountPage } from './workspace/pages/account/account.page';
 import { MembersPage } from './workspace/pages/members/members.page';
 import { MyAccessPage } from './workspace/pages/my-access/my-access.page';
 import { RolesPage } from './workspace/pages/roles/roles.page';
+import { SubscriptionPage } from './workspace/pages/subscription/subscription.page';
 import { TeamsPage } from './workspace/pages/teams/teams.page';
 
 /**
@@ -25,6 +26,8 @@ interface Case {
   /** The request whose failure the page must survive (path after `/api/v1`). */
   failing: string;
   step?: 'company' | 'package';
+  /** The page's own key prefix for the failure copy, when it is not the shared `common`. */
+  copy?: string;
 }
 
 const CASES: Case[] = [
@@ -33,6 +36,12 @@ const CASES: Case[] = [
   { name: 'Teams', component: TeamsPage, failing: '/teams/tree' },
   { name: 'My access', component: MyAccessPage, failing: '/me/access' },
   { name: 'Account', component: AccountPage, failing: '/me/sessions' },
+  {
+    name: 'Subscription',
+    component: SubscriptionPage,
+    failing: '/subscriptions/current',
+    copy: 'subscription',
+  },
   { name: 'Onboarding company', component: OnboardingPage, failing: '/tenant', step: 'company' },
   {
     name: 'Onboarding package',
@@ -130,7 +139,7 @@ describe('load failure shows the error panel (ACC-011)', () => {
 
       const panel = element.querySelector('app-error-panel');
       expect(panel, 'error panel').not.toBeNull();
-      expect(panel?.textContent).toContain('common.loadFailed');
+      expect(panel?.textContent).toContain(`${testCase.copy ?? 'common'}.loadFailed`);
       expect(panel?.querySelector('button')?.textContent).toContain('common.retry');
       expect(element.querySelector('.ui-skeleton')).toBeNull();
       // No stat cards: zeros shown for data that never arrived would read as facts.
@@ -142,7 +151,7 @@ describe('load failure shows the error panel (ACC-011)', () => {
 
       const panel = element.querySelector('app-error-panel');
       expect(panel, 'error panel').not.toBeNull();
-      expect(panel?.textContent).toContain('common.noAccess');
+      expect(panel?.textContent).toContain(`${testCase.copy ?? 'common'}.noAccess`);
       expect(panel?.querySelector('button')).toBeNull();
       expect(element.querySelector('.ui-skeleton')).toBeNull();
       // No stat cards: zeros shown for data that never arrived would read as facts.

@@ -4,6 +4,7 @@ export type ShellNavIcon =
   | 'roles'
   | 'teams'
   | 'my-access'
+  | 'subscription'
   | 'account';
 
 export interface ShellNavItem {

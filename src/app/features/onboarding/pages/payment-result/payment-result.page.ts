@@ -54,6 +54,17 @@ const RECHECK_ON_RETURN_MS = 3_000;
 /** How often "last checked 12 seconds ago" and the slow notice re-evaluate. */
 const TICK_MS = 1_000;
 
+/**
+ * Screens whose onboarding copy talks about setting up a new workspace. A purchase from the
+ * Subscription page has its workspace already, so these read from `subscription.result`.
+ */
+const SUBSCRIPTION_SCREENS: readonly string[] = [
+  'provisioning',
+  'provisioningStalled',
+  'completed',
+  'provisioningFailed',
+];
+
 type ResultView =
   | 'loading'
   | 'pending'
@@ -185,7 +196,7 @@ function isStillMoving(status: SubscriptionOperationStatusView): boolean {
     <app-auth-layout>
       <!-- Outside the keyed block below, so it survives each swap and announces the new state. -->
       <p class="sr-only" aria-live="polite" aria-atomic="true">
-        {{ 'onboarding.result.' + screen() + '.title' | translate }}
+        {{ copyKey(screen()) + '.title' | translate }}
       </p>
 
       <!-- Keyed on the screen: a new state rebuilds the block, so it enters with its own motion
@@ -196,10 +207,10 @@ function isStillMoving(status: SubscriptionOperationStatusView): boolean {
 
           <header class="rise mb-5" style="--step: 0">
             <h1 #heading class="auth-form__title" id="main-content-header" tabindex="-1">
-              {{ 'onboarding.result.' + current + '.title' | translate }}
+              {{ copyKey(current) + '.title' | translate }}
             </h1>
             <p class="auth-form__lead mx-auto max-w-[38ch]">
-              {{ 'onboarding.result.' + current + '.body' | translate }}
+              {{ copyKey(current) + '.body' | translate }}
             </p>
           </header>
 
@@ -346,7 +357,9 @@ function isStillMoving(status: SubscriptionOperationStatusView): boolean {
                   {{
                     (reauthRequired()
                       ? 'onboarding.result.continueToSignIn'
-                      : 'onboarding.result.openWorkspace'
+                      : fromSubscription
+                        ? 'subscription.backToSubscription'
+                        : 'onboarding.result.openWorkspace'
                     ) | translate
                   }}
                   <svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -399,7 +412,7 @@ function isStillMoving(status: SubscriptionOperationStatusView): boolean {
                     </span>
                   </button>
                   <button class="rise auth-form__link text-[13px]" style="--step: 4" type="button" (click)="startAgain()">
-                    {{ 'onboarding.result.backToPackages' | translate }}
+                    {{ backLabel | translate }}
                   </button>
                 } @else {
                   <app-payment-notice class="rise" icon="alert" style="--step: 3">
@@ -411,7 +424,7 @@ function isStillMoving(status: SubscriptionOperationStatusView): boolean {
                     type="button"
                     (click)="startAgain()"
                   >
-                    {{ 'onboarding.result.backToPackages' | translate }}
+                    {{ backLabel | translate }}
                   </button>
                 }
               }
@@ -502,6 +515,17 @@ export class PaymentResultPage {
    * query string and are never read: they are payer-editable and prove nothing.
    */
   private readonly providerPaymentId = this.route.snapshot.queryParamMap.get('id');
+
+  /**
+   * Whether the purchase started on the Subscription page. The provider always returns to this
+   * onboarding path, so the breadcrumb is what says the payer has no wizard to go back to.
+   * Read once: finishing clears the breadcrumb.
+   */
+  protected readonly fromSubscription = this.checkout.flow() === 'subscription';
+  protected readonly backLabel = this.fromSubscription
+    ? 'subscription.backToSubscription'
+    : 'onboarding.result.backToPackages';
+  private readonly paymentPath = this.fromSubscription ? '/subscription/payment' : '/onboarding/payment';
 
   private readonly status = signal<SubscriptionOperationStatusView | null>(null);
 
@@ -909,7 +933,7 @@ export class PaymentResultPage {
         next: (result) => {
           this.busy.set(false);
           this.checkout.openOperation(result.operationId, result.paymentConfiguration);
-          void this.router.navigate(['/onboarding/payment'], {
+          void this.router.navigate([this.paymentPath], {
             queryParams: { operationId: result.operationId },
           });
         },
@@ -948,7 +972,7 @@ export class PaymentResultPage {
     if (operationId === null) {
       return;
     }
-    void this.router.navigate(['/onboarding/payment'], { queryParams: { operationId } });
+    void this.router.navigate([this.paymentPath], { queryParams: { operationId } });
   }
 
   /**
@@ -966,10 +990,22 @@ export class PaymentResultPage {
     }
     this.finishing.set(true);
     const verdict = this.verified();
-    this.completion.finish({
+    const outcome = {
       requiresReauthentication: verdict?.requiresReauthentication ?? true,
       completionUrl: verdict?.completionUrl ?? null,
-    });
+    };
+    if (this.fromSubscription) {
+      this.completion.finish(outcome, '/subscription');
+      return;
+    }
+    this.completion.finish(outcome);
+  }
+
+  /** The heading and lead of a screen, in the words of the flow the purchase started in. */
+  protected copyKey(screen: string): string {
+    return this.fromSubscription && SUBSCRIPTION_SCREENS.includes(screen)
+      ? `subscription.result.${screen}`
+      : `onboarding.result.${screen}`;
   }
 
   /**
@@ -979,6 +1015,10 @@ export class PaymentResultPage {
    */
   protected startAgain(): void {
     this.checkout.clear();
+    if (this.fromSubscription) {
+      void this.router.navigate(['/subscription'], { replaceUrl: true });
+      return;
+    }
     void this.router.navigate(['/onboarding/package'], {
       queryParams: { change: '1' },
       replaceUrl: true,

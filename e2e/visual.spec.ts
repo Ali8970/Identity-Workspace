@@ -30,6 +30,7 @@ const routes: ShotRoute[] = [
   { id: 'teams', path: '/teams', session: 'active' },
   { id: 'my-access', path: '/my-access', session: 'active' },
   { id: 'account', path: '/account', session: 'active' },
+  { id: 'subscription', path: '/subscription', session: 'active' },
 ];
 
 const themes = ['light', 'dark'] as const;

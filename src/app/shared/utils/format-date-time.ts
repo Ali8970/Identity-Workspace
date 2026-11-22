@@ -25,6 +25,23 @@ export function formatDateTime(
 }
 
 /**
+ * A calendar day, e.g. "December 10, 2026". Gregorian in Arabic too, like `formatDateTime`.
+ * An unparseable value returns `null`.
+ */
+export function formatDay(value: string | null | undefined, language: AppLanguage): string | null {
+  if (!value) {
+    return null;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-SA-u-ca-gregory' : 'en-US', {
+    dateStyle: 'long',
+  }).format(date);
+}
+
+/**
  * How long ago `then` was, as a phrase — "12 seconds ago", "قبل دقيقتين". Below five seconds
  * it returns `null`, and the caller says "just now" in its own words: `Intl` would say "now",
  * which reads oddly after "last checked".

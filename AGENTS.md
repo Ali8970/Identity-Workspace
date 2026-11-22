@@ -58,7 +58,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ## Brooch Account project
 
 - SPA only (no SSR), zoneless, Signal Forms, Tailwind CSS v4, ngx-translate AR/EN
-- Real API via `https://stg.api.brooch.sa` from `https://dev.account.brooch.sa:4300` (ssl) — see `.cursor/rules/identity-domain.mdc`
+- Real API via `https://stg.api.brooch.sa` from `https://dev.account.brooch.sa:4300` (ssl) — see `.cursor/rules/identity-domain.mdc`.
+  `npm run start:local` serves the same origin against the local API (`127.0.0.1:5050`) through `proxy.local.json`
 - Also read `CLAUDE.md` and `.cursor/rules/*`
 
 ### Loading states
@@ -97,6 +98,12 @@ Full contract: `ONBOARDING_FRONTEND_GUIDE.md`. Non-negotiables:
   `App` owns that toast: a completed purchase is remembered (`OnboardedNotice`) and cleared only
   when the toast has been seen out, so it survives a 401 sign-out, `/session-expired` and the full
   page load to `completionUrl` — never "spend" the notice on first sight.
+- **Renewal and package change** start on the workspace `/subscription` page (read: `subscription.subscriptions.read`;
+  renew / continue / choose a package: `.manage`). Renewing is `POST /subscriptions` with the *current* package
+  id; the server makes it a renewal from `GET /subscriptions/renewal-preview` rules (`canRenew`,
+  `blockedReason`). The card step is `/subscription/payment` (outside `onboardingCompleteGuard`), and
+  `CheckoutStore.flow` = `subscription` is what sends the shared `/onboarding/payment-*` result screens
+  back to `/subscription` — the provider always returns to `/onboarding/payment-return`.
 - Payment result routes sit **outside** `onboardingCompleteGuard`; a verified payment activates the
   tenant, and that guard would bounce the payer off their own result.
 - The result screen's watch is bounded and never a dead end: polls after the first read go through

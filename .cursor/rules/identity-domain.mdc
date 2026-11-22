@@ -55,11 +55,16 @@ alwaysApply: true
   `onboardingCompleteGuard`
 - Honour `requiresReauthentication`: log out, explain, land on `/login?onboarded=1`
 - Resume from `GET /subscriptions/current` — never restart a pending operation
+- Renewal = `POST /subscriptions` with the current package id from `/subscription`; card step
+  `/subscription/payment`; `CheckoutStore.flow` routes the shared result screens back to `/subscription`
 
 ## API
 - Features call `*Api` services only — never invent endpoints
 - Dev SPA: `https://dev.account.brooch.sa:4300` (ssl + host); `apiBaseUrl` absolute to staging (`https://stg.api.brooch.sa/api/v1`)
-- No local API proxy — backend must CORS-allow the Account origin (same pattern as CRM)
+- No proxy to staging — backend must CORS-allow the Account origin (same pattern as CRM)
+- Local backend only: `npm run start:local` (configuration `local`) uses `apiBaseUrl: '/api/v1'` and
+  `proxy.local.json` → `127.0.0.1:5050`, so the `.brooch.sa` session cookie lands on this origin. The mocked
+  Playwright suite keeps the default (staging) configuration
 
 ## Errors
 - HTTP errors are global — see `.cursor/rules/error-handling.mdc` (interceptor + banner; no component error UI)

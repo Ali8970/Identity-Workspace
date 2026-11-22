@@ -1,6 +1,8 @@
 import {
   PackageDisabledReason,
+  RenewalBlockedReason,
   SubscriptionOperationStatus,
+  SubscriptionOrigin,
   SubscriptionPaymentState,
   SubscriptionProvisioningState,
   SubscriptionStatus,
@@ -20,7 +22,6 @@ export interface SubscriptionFeatureView {
   code: string;
   nameAr: string | null;
   nameEn: string | null;
-  isEnabled: boolean;
   limit: number | null;
 }
 
@@ -39,7 +40,6 @@ export interface AvailablePackageView {
   descriptionEn: string | null;
   price: number;
   currency: string;
-  billingPeriod: string;
   durationMonths: number;
   isFree: boolean;
   requiresPayment: boolean;
@@ -56,6 +56,16 @@ export interface AvailablePackageView {
    */
   isAvailable: boolean;
   disabledReason: PackageDisabledReason | string | null;
+  /** Choosing this package spends the company's one free trial. A free package is not a trial. */
+  isFreeTrial: boolean;
+  /** `price` already holds the VAT; these are its parts as the server worked them out. */
+  priceExcludingVat: number | null;
+  vatAmount: number | null;
+  vatRatePercent: number | null;
+  /** What the package's features cost a month, before the term and the package discount. */
+  monthlySubtotal: number | null;
+  basePrice: number | null;
+  discountAmount: number | null;
 }
 
 /**
@@ -184,10 +194,56 @@ export interface SubscriptionProvisioningRetryResult {
   redirectUrl: string | null;
 }
 
+/** One feature line of frozen commercial terms: what it costs a month, beyond what is included. */
+export interface SubscriptionCommercialTermsLineView {
+  featureCode: string;
+  featureType: string;
+  applicationKey: string;
+  nameEn: string;
+  nameAr: string;
+  quantity: number | null;
+  includedQuantity: number;
+  chargeableQuantity: number;
+  monthlyUnitPrice: number | null;
+  monthlyAmount: number | null;
+}
+
+/**
+ * The price of a term as the server froze it: monthly subtotal × months, less the package
+ * discount, VAT included. Displayed only — nothing here is recomputed or sent back.
+ */
+export interface SubscriptionCommercialTermsView {
+  packageId: string;
+  nameEn: string;
+  nameAr: string;
+  isFreeTrial: boolean;
+  subscriptionType: string;
+  durationMonths: number;
+  currency: string;
+  lines: SubscriptionCommercialTermsLineView[];
+  monthlyApplicationSubtotal: number | null;
+  monthlyQuantitySubtotal: number | null;
+  monthlySubtotal: number | null;
+  basePrice: number;
+  discountPercent: number;
+  discountAmount: number;
+  suggestedPrice: number;
+  finalPriceOverride: number | null;
+  finalPrice: number;
+  vatRatePercent: number;
+  priceExcludingVat: number;
+  vatAmount: number;
+  applications: string[];
+  quantityLimits: Record<string, number | null>;
+  quotedAt: string;
+}
+
 /** The pending operation as GET /subscriptions/current reports it. */
 export interface PendingOperationView {
   operationId: string;
-  operationType: string;
+  /** `Renewal` when the open purchase renews the current term. */
+  origin: SubscriptionOrigin | string;
+  commercialTerms: SubscriptionCommercialTermsView | null;
   status: SubscriptionOperationStatus;
   targetPackageId: string;
   amount: number;
@@ -200,13 +256,48 @@ export interface PendingOperationView {
   failureCode: string | null;
 }
 
-/**
- * GET /subscriptions/current — what a resumed journey reads to find out where it left off.
- * `subscription` is the live term; only its presence and the two pending slots drive routing,
- * so it stays opaque here rather than being modelled speculatively.
- */
+/** The package a term was bought on, as the server snapshotted it at purchase. */
+export interface SubscriptionPackageView {
+  packageId: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string | null;
+  descriptionAr: string | null;
+  price: number;
+  currency: string;
+  /** `null` for the permanent free term. */
+  durationMonths: number | null;
+  isFree: boolean;
+  requiresPayment: boolean;
+  priceExcludingVat: number | null;
+  vatAmount: number | null;
+  vatRatePercent: number | null;
+  isFreeTrial: boolean;
+}
+
+/** The live term. `effectiveStatus` is already worked out against the current time. */
+export interface SubscriptionView {
+  subscriptionId: string;
+  type: string;
+  status: SubscriptionStatus | string;
+  effectiveStatus: SubscriptionStatus | string;
+  allowsAccess: boolean;
+  origin: SubscriptionOrigin | string;
+  startsAt: string;
+  endsAt: string;
+  trialEndsAt: string | null;
+  graceEndsAt: string | null;
+  activatedAt: string | null;
+  package: SubscriptionPackageView;
+  includedApplications: string[];
+  features: SubscriptionFeatureView[];
+  limits: Record<string, number>;
+  commercialTerms: SubscriptionCommercialTermsView | null;
+}
+
+/** GET /subscriptions/current — the live term and any purchase still open. */
 export interface CurrentSubscriptionView {
-  subscription: unknown | null;
+  subscription: SubscriptionView | null;
   hasActiveSubscription: boolean;
   pendingOperation: PendingOperationView | null;
   pendingPayment: unknown | null;
@@ -223,4 +314,48 @@ export function isOperationSettling(view: SubscriptionOperationStatusView): bool
     view.paymentState === 'Processing' ||
     view.paymentState === 'Pending'
   );
+}
+
+/** One side of a renewal comparison: the term now, or the term a renewal would buy. */
+export interface SubscriptionRenewalTermsView {
+  packageId: string;
+  nameEn: string;
+  nameAr: string;
+  durationMonths: number | null;
+  price: number;
+  currency: string;
+  applications: string[];
+  limits: Record<string, number | null>;
+}
+
+/** A limit that a renewal adds, removes or changes. */
+export interface SubscriptionRenewalLimitChangeView {
+  featureCode: string;
+  nameEn: string | null;
+  nameAr: string | null;
+  currentLimit: number | null;
+  renewalLimit: number | null;
+  isAdded: boolean;
+  isRemoved: boolean;
+}
+
+/**
+ * GET /subscriptions/renewal-preview — whether the current term can be renewed now, and what a
+ * renewal on today's package terms would change. `canRenew` and `blockedReason` decide the
+ * screen; the comparison fields are the server's, never worked out here.
+ */
+export interface SubscriptionRenewalPreviewView {
+  subscriptionId: string;
+  canRenew: boolean;
+  blockedReason: RenewalBlockedReason | string | null;
+  renewalOpensAt: string | null;
+  current: SubscriptionRenewalTermsView;
+  renewal: SubscriptionRenewalTermsView | null;
+  renewalCommercialTerms: SubscriptionCommercialTermsView | null;
+  addedApplications: string[];
+  removedApplications: string[];
+  limitChanges: SubscriptionRenewalLimitChangeView[];
+  excludedFeatures: SubscriptionFeatureView[];
+  priceChanged: boolean;
+  durationChanged: boolean;
 }
