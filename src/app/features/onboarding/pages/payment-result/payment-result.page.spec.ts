@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
+import { OnboardedNotice } from '../../../../core/auth/onboarded-notice';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { BroochError } from '../../../../core/error/error.model';
 import {
@@ -267,5 +268,71 @@ describe('PaymentResultPage', () => {
 
     expect(verifyPayment).toHaveBeenCalledWith(OPERATION_ID, 'pay_1');
     expect(heading(fixture)).toBe('onboarding.result.failed.title');
+  });
+
+  describe('the "payment successful" notice (ACC-008, #3112)', () => {
+    const paidVerdict = (status: string) =>
+      of({
+        operationId: OPERATION_ID,
+        paymentState: 'Paid',
+        status,
+        requiresRedirect: false,
+        redirectUrl: null,
+        canRetryPayment: false,
+        subscriptionStatus: null,
+        provisioningStatus: null,
+        subscriptionId: null,
+        requiresReauthentication: true,
+        attemptNumber: 1,
+        cardBrand: 'visa',
+        cardLastFour: '1111',
+        amount: 1200,
+        currency: 'SAR',
+        completionUrl: null,
+        failureCode: null,
+      } as SubscriptionPaymentResult);
+    const notice = () => TestBed.inject(OnboardedNotice);
+
+    beforeEach(() => sessionStorage.clear());
+
+    it('is remembered as soon as the charge is verified, before activation ends the session', () => {
+      // Staging, 20 Nov: verify → Paid / PendingPayment, then the next read is refused with 401
+      // because activation ended the session — the payer landed on a bare sign-in page.
+      render(
+        () => throwError(() => failure(401)),
+        { operationId: OPERATION_ID, id: 'pay_1', status: 'paid' },
+        paidVerdict('PendingPayment'),
+      );
+
+      expect(notice().pending()).toBe(true);
+      expect(markOnboardingComplete).not.toHaveBeenCalled();
+    });
+
+    it('is remembered when a status read reports the payment as paid', () => {
+      render(() => of(status({ status: 'PaymentConfirmed', paymentState: 'Paid' })));
+
+      expect(notice().pending()).toBe(true);
+    });
+
+    it('is not remembered while the payment is still being decided', () => {
+      render(() => of(SETTLING));
+
+      expect(notice().pending()).toBe(false);
+    });
+
+    it('is withdrawn when setup fails after the payment, so "workspace ready" is never claimed', () => {
+      const fixture = render((call) =>
+        of(
+          call < 2
+            ? status({ status: 'PaymentConfirmed', paymentState: 'Paid' })
+            : status({ status: 'ProvisioningFailed', paymentState: 'Paid' }),
+        ),
+      );
+      expect(notice().pending()).toBe(true);
+
+      advance(fixture, 2_000);
+
+      expect(notice().pending()).toBe(false);
+    });
   });
 });

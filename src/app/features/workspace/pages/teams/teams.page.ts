@@ -5,6 +5,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
+import { failureStatus } from '../../../../core/error/error.model';
 import { ApplicationLabels } from '../../../../core/i18n/application-labels.service';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
@@ -14,6 +15,7 @@ import { FocusTrap } from '../../../../shared/ui/focus-trap/focus-trap';
 import type { ListStatCard } from '../../../../shared/ui/list-stats/list-stat-card';
 import { ListStats } from '../../../../shared/ui/list-stats/list-stats';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
+import { valueOr } from '../../../../shared/utils/resource-value';
 import {
   MemberListItem,
   TeamMembershipDdlItem,
@@ -81,9 +83,11 @@ interface TeamRow {
         }
       </app-page-header>
 
-      <div class="mb-4">
-        <app-list-stats [stats]="teamStats()" [loading]="loading()" />
-      </div>
+      @if (!loadFailed()) {
+        <div class="mb-4">
+          <app-list-stats [stats]="teamStats()" [loading]="loading()" />
+        </div>
+      }
 
       <aside
         class="mb-4 grid gap-3 rounded-[10px] border-[1.468px] border-border-subtle bg-surface-muted/60 p-4 max-w1024:grid-cols-3"
@@ -131,8 +135,9 @@ interface TeamRow {
         <app-teams-skeleton [label]="'teams.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
-          [title]="'common.loadFailed' | translate"
-          [retryLabel]="'common.retry' | translate"
+          [title]="(loadDenied() ? 'common.noAccess' : 'common.loadFailed') | translate"
+          [detail]="loadDenied() ? ('common.noAccessBody' | translate) : undefined"
+          [retryLabel]="loadDenied() ? undefined : ('common.retry' | translate)"
           (retry)="reload()"
         />
       } @else if (teams().length === 0) {
@@ -671,12 +676,14 @@ export class TeamsPage {
     defaultValue: [] as TeamNode[],
   });
 
-  protected readonly teams = this.tree.value;
+  protected readonly teams = computed(() => valueOr(this.tree, [] as TeamNode[]));
   protected readonly loading = this.tree.isLoading;
   /** The page skeleton, with the shared first-load / reload timing. */
   protected readonly showSkeleton = skeletonState(() => this.loading());
   /** The error interceptor already raised the banner; this only offers the retry. */
   protected readonly loadFailed = computed(() => this.tree.status() === 'error');
+  /** A refusal: say so instead of offering a retry that can only be refused again. */
+  protected readonly loadDenied = computed(() => failureStatus(this.tree.error()) === 403);
 
   protected readonly selectedId = signal<string | null>(null);
   private readonly detailsOpenerId = signal<string | null>(null);

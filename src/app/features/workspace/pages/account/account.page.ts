@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
+import { failureStatus } from '../../../../core/error/error.model';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { MyCompanyDto } from '../../../../models/auth.model';
 import { BusyOverlay } from '../../../../shared/ui/busy-overlay/busy-overlay';
@@ -15,9 +16,15 @@ import type { ListStatCard } from '../../../../shared/ui/list-stats/list-stat-ca
 import { ListStats } from '../../../../shared/ui/list-stats/list-stats';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { PanelSection } from '../../../../shared/ui/panel-section/panel-section';
+import { valueOr } from '../../../../shared/utils/resource-value';
 import { SessionDto } from '../../models/workspace-feature.model';
 import { AccountService } from '../../services/account.service';
 import { AccountSkeleton } from './account.skeleton';
+
+const EMPTY_ACCOUNT_DATA: { companies: MyCompanyDto[]; sessions: SessionDto[] } = {
+  companies: [],
+  sessions: [],
+};
 
 @Component({
   selector: 'app-account-page',
@@ -38,16 +45,19 @@ import { AccountSkeleton } from './account.skeleton';
         [description]="'account.subtitle' | translate"
       />
 
-      <div class="mb-4">
-        <app-list-stats [stats]="accountStats()" [loading]="loading()" />
-      </div>
+      @if (!loadFailed()) {
+        <div class="mb-4">
+          <app-list-stats [stats]="accountStats()" [loading]="loading()" />
+        </div>
+      }
 
       @if (showSkeleton()) {
         <app-account-skeleton [label]="'account.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
-          [title]="'common.loadFailed' | translate"
-          [retryLabel]="'common.retry' | translate"
+          [title]="(loadDenied() ? 'common.noAccess' : 'common.loadFailed') | translate"
+          [detail]="loadDenied() ? ('common.noAccessBody' | translate) : undefined"
+          [retryLabel]="loadDenied() ? undefined : ('common.retry' | translate)"
           (retry)="reload()"
         />
       } @else {
@@ -232,12 +242,20 @@ export class AccountPage {
     },
   });
 
-  protected readonly companies = computed(() => this.accountData.value().companies);
-  protected readonly sessions = computed(() => this.accountData.value().sessions);
+  protected readonly companies = computed(
+    () => valueOr(this.accountData, EMPTY_ACCOUNT_DATA).companies,
+  );
+  protected readonly sessions = computed(
+    () => valueOr(this.accountData, EMPTY_ACCOUNT_DATA).sessions,
+  );
   protected readonly loading = this.accountData.isLoading;
   /** The page skeleton, with the shared first-load / reload timing. */
   protected readonly showSkeleton = skeletonState(() => this.loading());
   protected readonly loadFailed = computed(() => this.accountData.status() === 'error');
+  /** A refusal: say so instead of offering a retry that can only be refused again. */
+  protected readonly loadDenied = computed(
+    () => failureStatus(this.accountData.error()) === 403,
+  );
   protected readonly busy = signal(false);
   protected readonly switching = signal(false);
 

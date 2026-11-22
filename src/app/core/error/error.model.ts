@@ -86,6 +86,23 @@ export function isNavigableRedirect(url: string | null | undefined): url is stri
   }
 }
 
+/**
+ * The HTTP status behind a failure, or null. Angular resources wrap an error that is not an
+ * `Error` instance (our normalized `BroochError` is a plain object) in their own `Error` with the
+ * original in `cause`, so this looks through up to two `cause` links.
+ */
+export function failureStatus(error: unknown): number | null {
+  let current: unknown = error;
+  for (let depth = 0; depth < 3 && current !== null && typeof current === 'object'; depth++) {
+    const status = (current as { status?: unknown }).status;
+    if (typeof status === 'number') {
+      return status;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return null;
+}
+
 export function isSafeReturnUrl(value: string | null): value is string {
   return value !== null && value.startsWith('/') && !value.startsWith('//');
 }

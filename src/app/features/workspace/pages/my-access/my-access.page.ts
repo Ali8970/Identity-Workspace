@@ -3,6 +3,7 @@ import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SessionStore } from '../../../../core/auth/session.store';
+import { failureStatus } from '../../../../core/error/error.model';
 import {
   humanizePermissionToken,
   permissionActionLabel,
@@ -15,6 +16,7 @@ import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
 import type { ListStatCard } from '../../../../shared/ui/list-stats/list-stat-card';
 import { ListStats } from '../../../../shared/ui/list-stats/list-stats';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
+import { valueOr } from '../../../../shared/utils/resource-value';
 import { MyAccessService } from '../../services/my-access.service';
 import { MyAccessSkeleton } from './my-access.skeleton';
 
@@ -36,9 +38,11 @@ import { MyAccessSkeleton } from './my-access.skeleton';
         [description]="'myAccess.subtitle' | translate"
       />
 
-      <div class="mb-4">
-        <app-list-stats [stats]="accessStats()" [loading]="loading()" />
-      </div>
+      @if (!loadFailed()) {
+        <div class="mb-4">
+          <app-list-stats [stats]="accessStats()" [loading]="loading()" />
+        </div>
+      }
 
       <aside
         class="mb-4 flex items-start gap-2.5 rounded-[10px] border-[1.468px] border-border-subtle bg-surface-muted px-4 py-3 text-[13px] leading-normal text-text-muted"
@@ -60,8 +64,9 @@ import { MyAccessSkeleton } from './my-access.skeleton';
         <app-my-access-skeleton [label]="'myAccess.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
-          [title]="'common.loadFailed' | translate"
-          [retryLabel]="'common.retry' | translate"
+          [title]="(loadDenied() ? 'common.noAccess' : 'common.loadFailed') | translate"
+          [detail]="loadDenied() ? ('common.noAccessBody' | translate) : undefined"
+          [retryLabel]="loadDenied() ? undefined : ('common.retry' | translate)"
           (retry)="reload()"
         />
       } @else {
@@ -186,7 +191,9 @@ export class MyAccessPage {
   /** The page skeleton, with the shared first-load / reload timing. */
   protected readonly showSkeleton = skeletonState(() => this.loading());
   protected readonly loadFailed = computed(() => this.access.status() === 'error');
-  protected readonly roles = computed(() => this.access.value()?.roles ?? []);
+  /** A refusal: say so instead of offering a retry that can only be refused again. */
+  protected readonly loadDenied = computed(() => failureStatus(this.access.error()) === 403);
+  protected readonly roles = computed(() => valueOr(this.access, undefined)?.roles ?? []);
   protected readonly permissions = computed(() =>
     [...new Set(this.roles().flatMap((role) => role.permissionKeys ?? []))].sort((left, right) =>
       left.localeCompare(right),

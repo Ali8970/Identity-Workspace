@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Reports and notes are not app markup: words in them must not turn into CSS (QA-08). */
+@source not '../docs';
+
 /* Desktop-first breakpoints used across workspace pages. */
 @custom-variant max-w480 (@media (width < 480px));
 @custom-variant max-w768 (@media (width < 768px));

@@ -720,7 +720,7 @@ export class PaymentResultPage {
           this.verified.set(result);
           this.lastCheckedAt.set(Date.now());
           this.loaded.set(true);
-          this.markCompleteIfDone(result.status);
+          this.markCompleteIfDone(result);
 
           // A terminal verdict needs no follow-up read, and the URL still carries the provider
           // parameters — scrub them so a refresh does not re-verify a spent callback.
@@ -762,7 +762,7 @@ export class PaymentResultPage {
           this.lastCheckedAt.set(Date.now());
           this.status.set(status);
           this.loaded.set(true);
-          this.markCompleteIfDone(status.status);
+          this.markCompleteIfDone(status);
           this.schedulePoll(status);
         },
         error: (failure: BroochError) => {
@@ -990,10 +990,22 @@ export class PaymentResultPage {
    * makes the login page celebrate the payment even when the stale session is ended by a 401
    * rather than by the "Continue" hand-off.
    */
-  private markCompleteIfDone(status: string): void {
-    if (status === 'Completed') {
+  private markCompleteIfDone(view: { status: string; paymentState: string | null }): void {
+    if (view.status === 'Completed') {
       this.session.markOnboardingComplete();
       this.onboardedNotice.remember();
+      return;
+    }
+    // A verified charge on a purchase still moving to `Completed`: activation can end this
+    // session before the next read lands (its 401 sends the payer to sign-in), so remember the
+    // notice now — waiting for `Completed` lost it (ACC-008, #3112).
+    if (view.paymentState === 'Paid' && PAID_IN_FLIGHT.has(view.status)) {
+      this.onboardedNotice.remember();
+      return;
+    }
+    // Paid but setup failed: the workspace is not ready, so the notice must not say it is.
+    if (view.status === 'ProvisioningFailed') {
+      this.onboardedNotice.clear();
     }
   }
 

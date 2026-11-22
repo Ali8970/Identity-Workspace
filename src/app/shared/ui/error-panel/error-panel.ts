@@ -11,19 +11,22 @@ import { Component, input, output } from '@angular/core';
       @if (detail()) {
         <p class="mt-2 mb-0 text-[13px] leading-normal text-text-muted">{{ detail() }}</p>
       }
-      <button
-        type="button"
-        class="btn-primary mt-4 inline-flex h-9 cursor-pointer items-center rounded-lg border-0 px-3.5 text-[13px] font-semibold text-on-primary"
-        (click)="retry.emit()"
-      >
-        {{ retryLabel() }}
-      </button>
+      @if (retryLabel(); as label) {
+        <button
+          type="button"
+          class="btn-primary mt-4 inline-flex h-9 cursor-pointer items-center rounded-lg border-0 px-3.5 text-[13px] font-semibold text-on-primary"
+          (click)="retry.emit()"
+        >
+          {{ label }}
+        </button>
+      }
     </div>
   `,
 })
 export class ErrorPanel {
   readonly title = input.required<string>();
   readonly detail = input<string>();
-  readonly retryLabel = input.required<string>();
+  /** Without a label there is no retry button — retrying a refusal (403) never helps. */
+  readonly retryLabel = input<string>();
   readonly retry = output<void>();
 }
