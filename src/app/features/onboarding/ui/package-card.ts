@@ -16,6 +16,22 @@ import { formatPercent } from '../../../shared/utils/format-number';
 @Component({
   selector: 'app-package-card',
   imports: [TranslatePipe],
+  // An embedded card sits inside a frame that draws its border (the recommended package), so it
+  // drops its own border, icon and selection ring. Here rather than in the global auth styles so
+  // it loads with the pages that list packages.
+  styles: `
+    .auth-package-card--embedded,
+    .auth-package-card--embedded.auth-package-card--selected,
+    .auth-package-card--embedded:hover:not(:disabled) {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .auth-package-card--embedded .auth-package-card__icon {
+      display: none;
+    }
+  `,
   template: `
     <button
       type="button"
@@ -23,6 +39,7 @@ import { formatPercent } from '../../../shared/utils/format-number';
       role="radio"
       [attr.aria-checked]="selected()"
       [class.auth-package-card--selected]="selected()"
+      [class.auth-package-card--embedded]="embedded()"
       [disabled]="busy() || !package().isAvailable"
       (click)="chosen.emit(package())"
     >
@@ -87,6 +104,8 @@ export class PackageCard {
   readonly package = input.required<AvailablePackageView>();
   readonly selected = input(false);
   readonly busy = input(false);
+  /** Inside another frame (the recommended package): no border, icon or ring of its own. */
+  readonly embedded = input(false);
 
   readonly chosen = output<AvailablePackageView>();
 
@@ -164,6 +183,8 @@ export class PackageCard {
   protected readonly disabledReason = computed(() => {
     const reason = this.package().disabledReason;
     const fallback = this.translate.instant('onboarding.package.disabled.default') as string;
-    return reason ? this.language.labelOr(`onboarding.package.disabled.${reason}`, fallback) : fallback;
+    return reason
+      ? this.language.labelOr(`onboarding.package.disabled.${reason}`, fallback)
+      : fallback;
   });
 }

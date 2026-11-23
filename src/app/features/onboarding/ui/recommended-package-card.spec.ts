@@ -83,6 +83,12 @@ describe('RecommendedPackageCard', () => {
 
   it('shows the selection on the inner card, and no limits list when the package sets none', () => {
     const { root } = render(pkg({ features: [] }), true);
+    const frame = root.querySelector('[data-recommended-package]') as HTMLElement;
+    expect(frame.classList).toContain('auth-package-recommended--selected');
+    // One frame: the package card inside draws no border or ring of its own.
+    expect(root.querySelector('app-package-card button')?.classList).toContain(
+      'auth-package-card--embedded',
+    );
     expect(root.querySelector('app-package-card button')?.getAttribute('aria-checked')).toBe(
       'true',
     );

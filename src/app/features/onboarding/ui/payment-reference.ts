@@ -24,17 +24,39 @@ const COPIED_FOR_MS = 2_000;
       <button
         type="button"
         class="grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
-        [attr.aria-label]="(copied() ? 'onboarding.result.reference.copied' : 'onboarding.result.reference.copy') | translate"
+        [attr.aria-label]="
+          (copied() ? 'onboarding.result.reference.copied' : 'onboarding.result.reference.copy')
+            | translate
+        "
         (click)="copy()"
       >
         @if (copied()) {
-          <svg class="size-3.5 text-success" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            class="size-3.5 text-success"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="m3.5 8.5 3 3 6-6.5" />
           </svg>
         } @else {
-          <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            class="size-3.5"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
-            <path d="M10.5 5.5V4.25A1.75 1.75 0 0 0 8.75 2.5h-4.5A1.75 1.75 0 0 0 2.5 4.25v4.5c0 .97.78 1.75 1.75 1.75H5.5" />
+            <path
+              d="M10.5 5.5V4.25A1.75 1.75 0 0 0 8.75 2.5h-4.5A1.75 1.75 0 0 0 2.5 4.25v4.5c0 .97.78 1.75 1.75 1.75H5.5"
+            />
           </svg>
         }
       </button>
@@ -52,7 +74,8 @@ export class PaymentReference {
   protected readonly label = computed(() => this.value().split('-')[0].toUpperCase());
 
   /** The Clipboard API exists only in secure contexts; without it there is nothing to offer. */
-  protected readonly canCopy = typeof navigator !== 'undefined' && navigator.clipboard !== undefined;
+  protected readonly canCopy =
+    typeof navigator !== 'undefined' && navigator.clipboard !== undefined;
   protected readonly copied = signal(false);
 
   private timer: ReturnType<typeof setTimeout> | null = null;

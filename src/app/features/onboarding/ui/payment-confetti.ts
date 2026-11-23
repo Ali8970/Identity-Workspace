@@ -71,23 +71,47 @@ const BITS: readonly ConfettiBit[] = (() => {
       opacity: 0;
       animation: burst 1.6s cubic-bezier(0.12, 0.8, 0.3, 1) calc(0.6s + var(--delay)) both;
     }
-    .dot { inline-size: 6px; block-size: 6px; margin: -3px; border-radius: 50%; }
-    .bar { inline-size: 4px; block-size: 11px; margin: -5.5px -2px; border-radius: 1px; }
+    .dot {
+      inline-size: 6px;
+      block-size: 6px;
+      margin: -3px;
+      border-radius: 50%;
+    }
+    .bar {
+      inline-size: 4px;
+      block-size: 11px;
+      margin: -5.5px -2px;
+      border-radius: 1px;
+    }
 
     @keyframes burst {
-      0% { opacity: 0; translate: 0 0; rotate: 0deg; scale: 0.4; }
-      12% { opacity: 1; }
+      0% {
+        opacity: 0;
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 0.4;
+      }
+      12% {
+        opacity: 1;
+      }
       55% {
         opacity: 1;
         translate: var(--x) var(--y);
         scale: 1;
         animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
       }
-      100% { opacity: 0; translate: var(--x) calc(var(--y) + var(--fall)); rotate: var(--spin); scale: 0.85; }
+      100% {
+        opacity: 0;
+        translate: var(--x) calc(var(--y) + var(--fall));
+        rotate: var(--spin);
+        scale: 0.85;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      :host { display: none; }
+      :host {
+        display: none;
+      }
     }
   `,
   template: `

@@ -7,76 +7,98 @@ import { PackageCard } from './package-card';
 
 /**
  * The package Brooch suggested to this company, shown first. It is information only: the card
- * is the same selectable package card as the others, nothing is pre-selected, and the owner
- * stays free to pick any package. A private package reads as prepared for this company.
+ * inside is the same selectable package card as the others, nothing is pre-selected, and the
+ * owner stays free to pick any package. A private package reads as prepared for this company.
+ *
+ * One frame, not a card in a card: the frame draws the border and the selection ring, and the
+ * package card sits inside it without its own.
  */
 @Component({
   selector: 'app-recommended-package-card',
   imports: [TranslatePipe, PackageCard],
   // Kept here, not in the global auth styles, so they load with the onboarding page only.
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
     .auth-package-recommended {
       --recommended-accent: var(--info, var(--primary));
       --recommended-soft: var(--info-soft, var(--primary-light));
       --recommended-ink: var(--info, var(--primary));
+      --recommended-list: var(--bg-surface-secondary, var(--surface-2));
       display: grid;
-      gap: 0.7rem;
-      padding: 0.85rem;
+      gap: 0.75rem;
+      padding: 1rem;
       border: 1.468px solid var(--recommended-accent);
       border-radius: 14px;
-      background: var(--recommended-soft);
+      background: var(--bg-surface, var(--surface));
+      transition: box-shadow var(--transition);
+    }
+    .auth-package-recommended--selected {
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--recommended-accent) 22%, transparent);
     }
     .auth-package-recommended--exclusive {
       --recommended-accent: var(--warning-border, var(--warning));
       --recommended-soft: var(--warning-soft);
       --recommended-ink: var(--warning-ink, var(--warning));
+      --recommended-list: color-mix(
+        in oklab,
+        var(--warning-soft) 55%,
+        var(--bg-surface, var(--surface))
+      );
     }
     .auth-package-recommended__header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem 0.65rem;
+      display: grid;
+      gap: 0.35rem;
       margin: 0;
     }
     .auth-package-recommended__label {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.2rem 0.7rem;
+      width: fit-content;
+      padding: 0.2rem 0.75rem;
       border-radius: 999px;
-      background: var(--bg-surface, var(--surface));
+      background: var(--recommended-soft);
       color: var(--recommended-ink);
       font-size: 0.75rem;
       font-weight: 700;
-      box-shadow: inset 0 0 0 1.468px var(--recommended-accent);
     }
-    .auth-package-recommended__label svg { width: 0.9rem; height: 0.9rem; }
-    .auth-package-recommended__message { color: var(--text); font-size: 0.8125rem; font-weight: 600; }
-    .auth-package-recommended__features {
+    .auth-package-recommended__label svg {
+      width: 0.9rem;
+      height: 0.9rem;
+    }
+    .auth-package-recommended__message {
+      color: var(--muted, var(--text-muted));
+      font-size: 0.8125rem;
+    }
+    .auth-package-recommended__limits {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-      gap: 0 1rem;
+      gap: 0.45rem;
       margin: 0;
-      font-size: 0.78rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      background: var(--recommended-list);
+      font-size: 0.8125rem;
     }
-    .auth-package-recommended__features div {
+    .auth-package-recommended__limits div {
       display: flex;
       justify-content: space-between;
-      gap: 0.5rem;
-      padding: 0.35rem 0;
-      border-bottom: 1px dashed var(--border-button, var(--line));
+      gap: 0.75rem;
     }
-    .auth-package-recommended__features dt { color: var(--muted, var(--text-muted)); }
-    .auth-package-recommended__features dd { margin: 0; font-weight: 700; }
-    @media (max-width: 480px) {
-      .auth-package-recommended__features { grid-template-columns: 1fr; }
+    .auth-package-recommended__limits dt {
+      color: var(--muted, var(--text-muted));
+    }
+    .auth-package-recommended__limits dd {
+      margin: 0;
+      font-weight: 700;
     }
   `,
   template: `
     <section
       class="auth-package-recommended"
       [class.auth-package-recommended--exclusive]="exclusive()"
+      [class.auth-package-recommended--selected]="selected()"
       [attr.aria-label]="label() | translate"
       data-recommended-package
     >
@@ -107,11 +129,12 @@ import { PackageCard } from './package-card';
         [package]="package()"
         [selected]="selected()"
         [busy]="busy()"
+        [embedded]="true"
         (chosen)="chosen.emit($event)"
       />
 
       @if (limits().length > 0) {
-        <dl class="auth-package-recommended__features">
+        <dl class="auth-package-recommended__limits">
           @for (limit of limits(); track limit.code) {
             <div>
               <dt>{{ limit.name }}</dt>
@@ -141,7 +164,7 @@ export class RecommendedPackageCard {
       ? 'onboarding.package.recommended.exclusiveMessage'
       : 'onboarding.package.recommended.message',
   );
-  /** The limits the package sets (users, teams…), so the owner sees what the suggestion holds. */
+  /** The limits the package sets (users, teams…), one per row: the name, then the number. */
   protected readonly limits = computed(() =>
     this.package()
       .features.filter((feature) => feature.limit !== null)

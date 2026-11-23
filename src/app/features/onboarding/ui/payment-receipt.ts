@@ -11,7 +11,9 @@ import { PaymentReference } from './payment-reference';
   selector: 'app-payment-receipt',
   imports: [TranslatePipe, PaymentReference],
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
     .ticket {
       filter: drop-shadow(0 10px 18px color-mix(in oklab, var(--text) 9%, transparent));
       animation: ticket-in 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
@@ -22,11 +24,23 @@ import { PaymentReference } from './payment-reference';
       border: 1px solid var(--border-button);
       background: var(--surface-muted);
       mask:
-        radial-gradient(circle at 0 var(--notch), transparent 9px, #000 9.5px) left / 51% 100% no-repeat,
-        radial-gradient(circle at 100% var(--notch), transparent 9px, #000 9.5px) right / 51% 100% no-repeat;
+        radial-gradient(circle at 0 var(--notch), transparent 9px, #000 9.5px) left / 51% 100%
+          no-repeat,
+        radial-gradient(circle at 100% var(--notch), transparent 9px, #000 9.5px) right / 51% 100%
+          no-repeat;
     }
-    .stub--top { --notch: 100%; border-block-end: 0; border-start-start-radius: 14px; border-start-end-radius: 14px; }
-    .stub--bottom { --notch: 0; border-block-start: 0; border-end-start-radius: 14px; border-end-end-radius: 14px; }
+    .stub--top {
+      --notch: 100%;
+      border-block-end: 0;
+      border-start-start-radius: 14px;
+      border-start-end-radius: 14px;
+    }
+    .stub--bottom {
+      --notch: 0;
+      border-block-start: 0;
+      border-end-start-radius: 14px;
+      border-end-end-radius: 14px;
+    }
     .stub--bottom::before {
       content: '';
       position: absolute;
@@ -38,15 +52,33 @@ import { PaymentReference } from './payment-reference';
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, transparent 30%, color-mix(in oklab, var(--surface) 85%, transparent) 50%, transparent 70%);
+      background: linear-gradient(
+        105deg,
+        transparent 30%,
+        color-mix(in oklab, var(--surface) 85%, transparent) 50%,
+        transparent 70%
+      );
       translate: -100% 0;
       animation: shine 1.2s ease-in-out 1.1s both;
     }
-    @keyframes ticket-in { from { opacity: 0; translate: 0 14px; scale: 0.97; } }
-    @keyframes shine { to { translate: 100% 0; } }
+    @keyframes ticket-in {
+      from {
+        opacity: 0;
+        translate: 0 14px;
+        scale: 0.97;
+      }
+    }
+    @keyframes shine {
+      to {
+        translate: 100% 0;
+      }
+    }
   `,
   template: `
-    <section class="ticket text-start" [attr.aria-label]="'onboarding.result.receipt.label' | translate">
+    <section
+      class="ticket text-start"
+      [attr.aria-label]="'onboarding.result.receipt.label' | translate"
+    >
       <div class="stub stub--top px-[18px] pt-4 pb-3.5">
         <div class="flex items-center justify-between gap-3">
           <span class="text-[12px] font-semibold text-text-muted">
@@ -55,13 +87,24 @@ import { PaymentReference } from './payment-reference';
           <span
             class="inline-flex items-center gap-1 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-bold text-success-text"
           >
-            <svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg
+              class="size-3"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
               <path d="m3.5 8.5 3 3 6-6.5" />
             </svg>
             {{ 'onboarding.result.receipt.paid' | translate }}
           </span>
         </div>
-        <p class="mt-1 mb-0 text-[26px] leading-tight font-extrabold tracking-tight text-text tabular-nums">
+        <p
+          class="mt-1 mb-0 text-[26px] leading-tight font-extrabold tracking-tight text-text tabular-nums"
+        >
           {{ amount() }}
         </p>
       </div>
@@ -71,7 +114,14 @@ import { PaymentReference } from './payment-reference';
           <div class="flex items-center justify-between gap-3">
             <dt class="text-text-muted">{{ 'onboarding.result.receipt.card' | translate }}</dt>
             <dd class="m-0 inline-flex items-center gap-1.5 font-semibold text-text">
-              <svg class="size-4 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <svg
+                class="size-4 text-text-muted"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
                 <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
                 <path d="M2.5 10h19" />
               </svg>

@@ -23,7 +23,12 @@ async function openWithSuggestion(page: Page, isPrivate: boolean, lang: 'en' | '
         statusCode: 200,
         message: 'OK',
         data: [
-          { ...suggested, isRecommended: true, isPrivate },
+          {
+            ...suggested,
+            includedApplications: [...suggested.includedApplications, 'listing'],
+            isRecommended: true,
+            isPrivate,
+          },
           ...catalogue
             .slice(0, -1)
             .map((item) => ({ ...item, isRecommended: false, isPrivate: false })),
@@ -43,6 +48,8 @@ test('the suggested package comes first, and nothing is chosen for the owner', a
   await expect(first.locator('[data-recommended-package]')).toBeVisible();
   await expect(first).toContainText('Recommended for you');
   await expect(first).toContainText(suggested.nameEn);
+  // Every application has a name: Listing reads as a word, not its key.
+  await expect(first).toContainText('Listings');
   await expect(group.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(page.getByText('Choose a package to continue.')).toBeVisible();
 

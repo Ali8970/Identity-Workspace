@@ -40,7 +40,10 @@ function pkg(overrides: Partial<AvailablePackageView> = {}): AvailablePackageVie
 describe('PackageCard', () => {
   function render(value: AvailablePackageView): string {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideTranslateService({ lang: 'en', fallbackLang: 'en' })],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
+      ],
     });
     const fixture = TestBed.createComponent(PackageCard);
     fixture.componentRef.setInput('package', value);
@@ -58,7 +61,14 @@ describe('PackageCard', () => {
 
   it('marks a free trial as the company’s one trial, with no VAT line', () => {
     const text = render(
-      pkg({ isFree: true, isFreeTrial: true, requiresPayment: false, price: 0, vatAmount: 0, discountAmount: 0 }),
+      pkg({
+        isFree: true,
+        isFreeTrial: true,
+        requiresPayment: false,
+        price: 0,
+        vatAmount: 0,
+        discountAmount: 0,
+      }),
     );
     expect(text).toContain('onboarding.package.free');
     expect(text).toContain('onboarding.package.trialTerms');
@@ -67,7 +77,9 @@ describe('PackageCard', () => {
   });
 
   it('gives a free package its term only', () => {
-    const text = render(pkg({ isFree: true, requiresPayment: false, price: 0, discountAmount: null }));
+    const text = render(
+      pkg({ isFree: true, requiresPayment: false, price: 0, discountAmount: null }),
+    );
     expect(text).toContain('onboarding.package.freeTerms');
     expect(text).not.toContain('onboarding.package.saveBadge');
   });

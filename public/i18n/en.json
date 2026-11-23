@@ -596,6 +596,8 @@
       "account": "Account",
       "crm": "CRM",
       "hr": "HR",
+      "landlord": "Landlords",
+      "listing": "Listings",
       "administration": "Administration"
     },
     "groups": {

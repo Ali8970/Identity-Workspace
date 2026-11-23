@@ -6,11 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
  * to a real server state — the tracker never animates progress the server has not reported.
  */
 export type PaymentProgressStage =
-  | 'verifying'
-  | 'verifyingPaused'
-  | 'settingUp'
-  | 'settingUpPaused'
-  | 'setupBlocked';
+  'verifying' | 'verifyingPaused' | 'settingUp' | 'settingUpPaused' | 'setupBlocked';
 
 type StepKey = 'verify' | 'setup' | 'ready';
 type StepState = 'done' | 'active' | 'paused' | 'blocked' | 'todo';
@@ -33,8 +29,14 @@ const STAGES: Record<PaymentProgressStage, readonly [StepState, StepState, StepS
   selector: 'app-payment-progress',
   imports: [TranslatePipe],
   styles: `
-    :host { display: block; }
-    li { position: relative; display: flex; gap: 0.75rem; }
+    :host {
+      display: block;
+    }
+    li {
+      position: relative;
+      display: flex;
+      gap: 0.75rem;
+    }
     .rail {
       position: absolute;
       inset-block: calc(1.5rem + 3px) 3px;
@@ -78,8 +80,13 @@ const STAGES: Record<PaymentProgressStage, readonly [StepState, StepState, StepS
       color: var(--on-primary);
       animation: pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
-    .tick { stroke-dasharray: 100; animation: draw 0.36s ease-out 0.16s both; }
-    [data-state='active'] .marker { border-color: color-mix(in oklab, var(--info) 28%, var(--surface)); }
+    .tick {
+      stroke-dasharray: 100;
+      animation: draw 0.36s ease-out 0.16s both;
+    }
+    [data-state='active'] .marker {
+      border-color: color-mix(in oklab, var(--info) 28%, var(--surface));
+    }
     [data-state='active'] .marker::before {
       content: '';
       position: absolute;
@@ -108,28 +115,69 @@ const STAGES: Record<PaymentProgressStage, readonly [StepState, StepState, StepS
       color: var(--on-primary);
       animation: pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
-    .dot { inline-size: 5px; block-size: 5px; border-radius: 50%; background: var(--border-strong); opacity: 0.6; }
+    .dot {
+      inline-size: 5px;
+      block-size: 5px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      opacity: 0.6;
+    }
 
-    @keyframes fill { from { scale: 1 0; } }
-    @keyframes pop { from { scale: 0.5; } }
-    @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-    @keyframes spin { to { rotate: 1turn; } }
-    @keyframes pulse { from { scale: 0.6; opacity: 0.55; } }
+    @keyframes fill {
+      from {
+        scale: 1 0;
+      }
+    }
+    @keyframes pop {
+      from {
+        scale: 0.5;
+      }
+    }
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 100;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes spin {
+      to {
+        rotate: 1turn;
+      }
+    }
+    @keyframes pulse {
+      from {
+        scale: 0.6;
+        opacity: 0.55;
+      }
+    }
   `,
   template: `
-    <ol class="m-0 grid list-none p-0" [attr.aria-label]="'onboarding.result.steps.label' | translate">
+    <ol
+      class="m-0 grid list-none p-0"
+      [attr.aria-label]="'onboarding.result.steps.label' | translate"
+    >
       @for (step of steps(); track step.key; let last = $last) {
-        <li [attr.data-state]="step.state" [attr.aria-current]="step.state === 'active' ? 'step' : null">
+        <li
+          [attr.data-state]="step.state"
+          [attr.aria-current]="step.state === 'active' ? 'step' : null"
+        >
           @if (!last) {
             <span class="rail" aria-hidden="true"></span>
           }
           <span class="marker" aria-hidden="true">
             @switch (step.state) {
               @case ('done') {
-                <svg viewBox="0 0 16 16"><path class="tick" pathLength="100" d="m4.5 8.4 2.4 2.4 4.6-5" /></svg>
+                <svg viewBox="0 0 16 16">
+                  <path class="tick" pathLength="100" d="m4.5 8.4 2.4 2.4 4.6-5" />
+                </svg>
               }
               @case ('paused') {
-                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.25" /><path d="M8 5.4V8l1.7 1.1" /></svg>
+                <svg viewBox="0 0 16 16">
+                  <circle cx="8" cy="8" r="5.25" />
+                  <path d="M8 5.4V8l1.7 1.1" />
+                </svg>
               }
               @case ('blocked') {
                 <svg viewBox="0 0 16 16"><path d="M8 4.6v4.1M8 11.3v.1" /></svg>
