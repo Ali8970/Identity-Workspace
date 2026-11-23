@@ -285,7 +285,8 @@ const teamList = [
   },
 ];
 
-function packages() {
+/** The mocked catalogue; specs that mark one package as Brooch's suggestion start from it. */
+export function packages() {
   return [
     {
       packageId: PACKAGE_FREE,

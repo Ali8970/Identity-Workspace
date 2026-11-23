@@ -66,6 +66,13 @@ export interface AvailablePackageView {
   monthlySubtotal: number | null;
   basePrice: number | null;
   discountAmount: number | null;
+  /**
+   * The package Brooch suggested to this company; the server sorts it first and lists it only
+   * while it can be offered. Information only: it is never pre-selected or bought for the owner.
+   */
+  isRecommended?: boolean;
+  /** A private package this company was given access to (by a suggestion). */
+  isPrivate?: boolean;
 }
 
 /**

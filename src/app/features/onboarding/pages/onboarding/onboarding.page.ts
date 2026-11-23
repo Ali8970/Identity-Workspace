@@ -10,10 +10,7 @@ import { BroochError, clientError, failureStatus } from '../../../../core/error/
 import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { hasSubscription } from '../../../../enums/domain.enums';
 import { LanguageService } from '../../../../core/i18n/language.service';
-import {
-  AvailablePackageView,
-  PendingOperationView,
-} from '../../../../models/subscription.model';
+import { AvailablePackageView, PendingOperationView } from '../../../../models/subscription.model';
 import { AuthLayout } from '../../../../shared/ui/auth-layout/auth-layout';
 import { BusyOverlay } from '../../../../shared/ui/busy-overlay/busy-overlay';
 import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
@@ -25,6 +22,7 @@ import { OnboardingCompletion } from '../../services/onboarding-completion.servi
 import { OnboardingService } from '../../services/onboarding.service';
 import { OnboardingStepper } from '../../ui/onboarding-stepper';
 import { PackageCard } from '../../ui/package-card';
+import { RecommendedPackageCard } from '../../ui/recommended-package-card';
 import { OnboardingSkeleton } from './onboarding.skeleton';
 
 /**
@@ -63,6 +61,7 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
     OnboardingSkeleton,
     OnboardingStepper,
     PackageCard,
+    RecommendedPackageCard,
   ],
   host: {
     class: 'auth-page-host',
@@ -195,8 +194,20 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
               {{ 'onboarding.noPackages' | translate }}
             </p>
           } @else {
-            <div class="auth-package-list" role="radiogroup" aria-labelledby="onboarding-package-heading">
-              @for (pkg of packages(); track pkg.packageId) {
+            <div
+              class="auth-package-list"
+              role="radiogroup"
+              aria-labelledby="onboarding-package-heading"
+            >
+              @if (recommendedPackage(); as recommended) {
+                <app-recommended-package-card
+                  [package]="recommended"
+                  [selected]="selectedPackageId() === recommended.packageId"
+                  [busy]="busy()"
+                  (chosen)="selectPackage($event)"
+                />
+              }
+              @for (pkg of otherPackages(); track pkg.packageId) {
                 <app-package-card
                   [package]="pkg"
                   [selected]="selectedPackageId() === pkg.packageId"
@@ -332,18 +343,33 @@ export class OnboardingPage {
     englishCompanyName: valueOr(this.tenant, undefined)?.companyNameEn ?? '',
   }));
 
+  /** The package Brooch suggested, shown first. The server lists it only while it can be offered. */
+  protected readonly recommendedPackage = computed(
+    () => this.packages().find((pkg) => pkg.isRecommended === true) ?? null,
+  );
+
+  protected readonly otherPackages = computed(() => {
+    const recommended = this.recommendedPackage();
+    return this.packages().filter((pkg) => pkg.packageId !== recommended?.packageId);
+  });
+
   /**
    * Defaults to the first selectable package once the catalogue arrives; user choice wins
-   * after. A package the server disabled is never pre-selected.
+   * after. A package the server disabled is never pre-selected, and nothing is when Brooch
+   * suggested a package: the owner makes that choice themselves.
    */
-  protected readonly selectedPackageId = linkedSignal<string | null>(
-    () =>
-      // An open purchase wins the default: its package is the only one that can be acted on,
-      // so pre-selecting anything else would land the owner on a disabled button.
-      this.pendingOperation()?.targetPackageId ??
-      this.packages().find((pkg) => pkg.isAvailable)?.packageId ??
-      null,
-  );
+  protected readonly selectedPackageId = linkedSignal<string | null>(() => {
+    // An open purchase wins the default: its package is the only one that can be acted on,
+    // so pre-selecting anything else would land the owner on a disabled button.
+    const pending = this.pendingOperation()?.targetPackageId;
+    if (pending) {
+      return pending;
+    }
+    if (this.recommendedPackage()) {
+      return null;
+    }
+    return this.packages().find((pkg) => pkg.isAvailable)?.packageId ?? null;
+  });
 
   protected readonly selectedPackage = computed(
     () => this.packages().find((pkg) => pkg.packageId === this.selectedPackageId()) ?? null,
@@ -376,7 +402,12 @@ export class OnboardingPage {
     if (this.pendingOperation() !== null) {
       return 'onboarding.pending.hint';
     }
-    return this.selectedPackage()?.requiresPayment ? 'onboarding.paidHint' : 'onboarding.freeHint';
+    const pkg = this.selectedPackage();
+    // Nothing is pre-selected when Brooch suggested a package, so the hint asks for a choice first.
+    if (!pkg) {
+      return 'onboarding.chooseHint';
+    }
+    return pkg.requiresPayment ? 'onboarding.paidHint' : 'onboarding.freeHint';
   });
 
   /**
@@ -587,4 +618,3 @@ export class OnboardingPage {
     void this.router.navigate(['/applications'], { replaceUrl: true });
   }
 }
-

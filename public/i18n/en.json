@@ -892,6 +892,7 @@
     "continueToPayment": "Continue to payment",
     "activate": "Activate this plan",
     "starting": "Preparing your plan…",
+    "chooseHint": "Choose a package to continue.",
     "freeHint": "No payment required — this plan activates as soon as you continue.",
     "paidHint": "You will enter your card details on the next step. Nothing is charged until then.",
     "backToCompany": "Back to company profile",
@@ -903,6 +904,12 @@
     },
     "noPackages": "No packages are available right now. Contact support or try again later.",
     "package": {
+      "recommended": {
+        "label": "Recommended for you",
+        "message": "Brooch suggests this package for your business. You can still choose another.",
+        "exclusiveLabel": "Exclusive for your company",
+        "exclusiveMessage": "A private package prepared for your company. You can still choose another."
+      },
       "free": "Free",
       "paidTerms": "for {{term}} · VAT included",
       "freeTerms": "for {{term}}",
