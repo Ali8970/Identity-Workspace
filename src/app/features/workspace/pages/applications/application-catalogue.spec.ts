@@ -52,22 +52,11 @@ describe('productCodeFromApplication', () => {
 });
 
 describe('isDeveloperPersona', () => {
-  it('detects CRM-only access with no workspace permissions', () => {
+  it('brands an empty session as sales', () => {
     expect(
       isDeveloperPersona({
         roles: [],
         permissions: [],
-        availableApplications: [{ key: 'account' }, { key: 'crm' }],
-      }),
-    ).toBe(true);
-  });
-
-  it('keeps agency users with listing or landlord on the sales brand', () => {
-    expect(
-      isDeveloperPersona({
-        roles: [],
-        permissions: [],
-        availableApplications: [{ key: 'account' }, { key: 'crm' }, { key: 'listing' }],
       }),
     ).toBe(false);
   });
@@ -77,9 +66,26 @@ describe('isDeveloperPersona', () => {
       isDeveloperPersona({
         roles: [{ code: 'CRM_DEVELOPER_OWNER' }],
         permissions: [],
-        availableApplications: [{ key: 'account' }, { key: 'crm' }, { key: 'listing' }],
       }),
     ).toBe(true);
+  });
+
+  it('detects the developer portal permission on its own', () => {
+    expect(
+      isDeveloperPersona({
+        roles: [],
+        permissions: ['crm.developer_portal.access'],
+      }),
+    ).toBe(true);
+  });
+
+  it('keeps a portal permission mixed with other CRM grants on the sales brand', () => {
+    expect(
+      isDeveloperPersona({
+        roles: [],
+        permissions: ['crm.developer_portal.access', 'crm.leads.read'],
+      }),
+    ).toBe(false);
   });
 });
 
@@ -117,6 +123,19 @@ describe('buildLauncherApps', () => {
     expect(mos.active).toBe(true);
     expect(mos.launchable).toBe(false);
     expect(mos.url).toBeNull();
+  });
+
+  it('activates RE SOS from CRM when the session is not a developer', () => {
+    const apps = buildLauncherApps(
+      [
+        app({ key: 'account', url: 'https://account.brooch.example', isCurrent: true }),
+        app({ key: 'crm', url: 'https://crm.brooch.example' }),
+      ],
+      canLaunch,
+    );
+
+    expect(apps.filter((item) => item.active).map((item) => item.code)).toEqual(['sos']);
+    expect(apps.find((item) => item.code === 'dos')?.active).toBe(false);
   });
 
   it('activates RE DOS from CRM for developers and keeps the CRM url', () => {

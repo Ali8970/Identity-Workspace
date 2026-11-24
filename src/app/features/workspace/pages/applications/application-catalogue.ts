@@ -93,15 +93,13 @@ const KEY_ALIASES: Readonly<Record<string, ProductCode>> = {
 };
 
 /**
- * True when this Account session is the CRM developer-owner persona.
- * Mirrors CRM `PermissionsService.isDeveloperOnly`. Account `/me` scopes roles to
- * the Account app, so developers often arrive with empty authz — CRM-only product
- * access with no identity/tenant grants is treated as developer for branding.
+ * True when this Account session is the CRM developer persona.
+ * RE DOS only for the developer-owner role, or for the developer portal
+ * permission on its own. Empty roles and permissions stay RE SOS.
  */
 export function isDeveloperPersona(input: {
   roles: readonly { code: string }[];
   permissions: readonly string[];
-  availableApplications: readonly Pick<AvailableApplicationDto, 'key'>[];
 }): boolean {
   const roleSet = new Set(input.roles.map((role) => role.code));
   const hasPortal = input.permissions.includes(CRM_DEVELOPER_PORTAL_PERMISSION);
@@ -111,18 +109,7 @@ export function isDeveloperPersona(input: {
   if (hasPortal) {
     return !otherCrm;
   }
-  if (roleSet.size === 1 && roleSet.has(CRM_DEVELOPER_OWNER_ROLE)) {
-    return true;
-  }
-
-  const productKeys = input.availableApplications
-    .map((app) => compact(app.key))
-    .filter((key) => key !== 'account' && key !== 'administration');
-  const onlyCrm = productKeys.length === 1 && productKeys[0] === 'crm';
-  const hasWorkspaceAuthz = input.permissions.some(
-    (key) => key.startsWith('identity.') || key.startsWith('tenant.'),
-  );
-  return onlyCrm && !hasWorkspaceAuthz;
+  return roleSet.size === 1 && roleSet.has(CRM_DEVELOPER_OWNER_ROLE);
 }
 
 /**

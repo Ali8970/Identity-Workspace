@@ -200,7 +200,6 @@ export class ApplicationsPage {
     const developer = isDeveloperPersona({
       roles: me?.roles ?? [],
       permissions: me?.permissions ?? [],
-      availableApplications: available,
     });
     return buildLauncherApps(
       available,
