@@ -49,8 +49,10 @@ alwaysApply: true
   `{ providerPaymentId }`
 - Card data goes straight to Moyasar with `save_only: true` (bare `HttpBackend`, no cookie);
   never to a Brooch origin
-- A provider redirect proves nothing — always `POST …/payments/verify`, then poll
-  `GET /subscription-operations/{id}`
+- A provider redirect proves nothing — always `POST …/payments/verify`. A verified `Paid`
+  charge is the success screen; do not follow it with `GET /subscription-operations/{id}`.
+  Poll that GET only while the charge is still being decided, or when the result URL has no
+  provider payment id
 - Frontend owns `/onboarding/payment-return|-processing|-done|-failed`; these are NOT behind
   `onboardingCompleteGuard`
 - Honour `requiresReauthentication`: log out, explain, land on `/login?onboarded=1`

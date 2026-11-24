@@ -134,6 +134,20 @@ const OPEN_LAYOUTS: ReadonlySet<ResultLayout> = new Set([
 const PAID_IN_FLIGHT: ReadonlySet<string> = new Set(['PendingPayment', 'PaymentConfirmed']);
 
 /**
+ * A verified charge the payer can be told succeeded. `Paid` on a purchase that is complete or
+ * still moving into completion is enough — the page does not wait for a later operation read
+ * to say the payment went through and the workspace is ready. A redirect is still the bank
+ * step, and a failed or closed purchase is not dressed up as success.
+ */
+function isVerifiedPaymentReady(result: SubscriptionPaymentResult): boolean {
+  return (
+    !result.requiresRedirect &&
+    result.paymentState === 'Paid' &&
+    (result.status === 'Completed' || PAID_IN_FLIGHT.has(result.status))
+  );
+}
+
+/**
  * Whether the backend still has work to do without the payer. `isOperationSettling` covers a
  * payment being decided and provisioning that reports `Running`; a payment already `Paid` on a
  * purchase that has not completed is moving too — the webhook or the provisioning job has yet
@@ -155,9 +169,10 @@ function isStillMoving(status: SubscriptionOperationStatusView): boolean {
  * browser with `id`, `status` and `message` on the URL; `status` and `message` are deliberately
  * never read. Only `id` is used, and only as a handle: it is posted to
  * `POST /subscription-operations/{id}/payments/verify`, which makes the BACKEND fetch that
- * payment from the provider server-to-server and decide. Every screen below then renders
- * `GET /subscription-operations/{id}` — so a payer who types the "done" URL by hand sees the
- * real state of their purchase.
+ * payment from the provider server-to-server and decide. A verified paid charge is the success
+ * screen on its own — the page does not follow it with `GET /subscription-operations/{id}`.
+ * A charge that is still being decided, or a return with no provider id, still reads that
+ * operation, so a payer who opens the result URL by hand sees the real state.
  *
  * **A slow answer is never a dead end.** Polling is bounded; when it stops, the screen says the
  * wait has stalled and hands the next check to the payer. A read lost in transit is retried
@@ -590,6 +605,13 @@ export class PaymentResultPage {
       return 'loading';
     }
 
+    // The verify response is the success screen. A later operation read, when one exists,
+    // still wins — a refresh with no provider id never has a verdict.
+    const verdict = this.verified();
+    if (this.status() === null && verdict !== null && isVerifiedPaymentReady(verdict)) {
+      return 'completed';
+    }
+
     switch (this.outcome()) {
       case null:
         return 'unknown';
@@ -746,9 +768,15 @@ export class PaymentResultPage {
           this.loaded.set(true);
           this.markCompleteIfDone(result);
 
-          // A terminal verdict needs no follow-up read, and the URL still carries the provider
-          // parameters — scrub them so a refresh does not re-verify a spent callback.
+          // Scrub the provider parameters so a refresh does not re-verify a spent callback.
+          // A paid verdict is the success screen: do not follow it with an operation read.
+          // A terminal verdict is already final. Anything still being decided is read below.
           this.scrubProviderParams(operationId);
+          if (isVerifiedPaymentReady(result)) {
+            this.session.markOnboardingComplete();
+            this.watch.set('paused');
+            return;
+          }
           if (!isTerminalOperationStatus(result.status)) {
             this.read('foreground');
           }

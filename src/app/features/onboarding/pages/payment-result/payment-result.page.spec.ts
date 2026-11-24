@@ -295,17 +295,21 @@ describe('PaymentResultPage', () => {
 
     beforeEach(() => sessionStorage.clear());
 
-    it('is remembered as soon as the charge is verified, before activation ends the session', () => {
-      // Staging, 20 Nov: verify → Paid / PendingPayment, then the next read is refused with 401
-      // because activation ended the session — the payer landed on a bare sign-in page.
-      render(
+    it('shows the workspace as ready from the verified charge and does not read the operation', () => {
+      // A paid verify used to be followed by GET /subscription-operations/{id}, which activation
+      // refused with 401 — the payer never saw the success screen.
+      const fixture = render(
         () => throwError(() => failure(401)),
         { operationId: OPERATION_ID, id: 'pay_1', status: 'paid' },
         paidVerdict('PendingPayment'),
       );
 
+      expect(verifyPayment).toHaveBeenCalledWith(OPERATION_ID, 'pay_1');
+      expect(loadOperation).not.toHaveBeenCalled();
+      expect(heading(fixture)).toBe('onboarding.result.completed.title');
+      expect((fixture.nativeElement as HTMLElement).querySelector('app-payment-receipt')).not.toBeNull();
       expect(notice().pending()).toBe(true);
-      expect(markOnboardingComplete).not.toHaveBeenCalled();
+      expect(markOnboardingComplete).toHaveBeenCalled();
     });
 
     it('is remembered when a status read reports the payment as paid', () => {

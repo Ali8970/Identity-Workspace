@@ -86,8 +86,10 @@ Full contract: `ONBOARDING_FRONTEND_GUIDE.md`. Non-negotiables:
   (no interceptors, no cookie) and posts `save_only: true`. Nothing card-shaped may reach a Brooch
   origin, a log, or the error pipeline.
 - **A provider redirect is not proof of payment.** `/onboarding/payment-return` reads only `id` off
-  the query string and posts it to `…/payments/verify`; `status`/`message` are never read. Screens
-  render `GET /subscription-operations/{id}`.
+  the query string and posts it to `…/payments/verify`; `status`/`message` are never read. A
+  verified `Paid` charge shows the success screen immediately and is not followed by
+  `GET /subscription-operations/{id}`. That GET is still how a charge still being decided, and a
+  result URL opened with no provider id, is rendered.
 - **Branch on flags, never on text or price arithmetic**: `isFree`, `isAvailable`, `requiresPayment`,
   `paymentState`, `status`, `canRetryPayment`, `isPayable`.
 - **Resume from server state** (`GET /tenant`, `GET /subscriptions/current`), never from storage.
