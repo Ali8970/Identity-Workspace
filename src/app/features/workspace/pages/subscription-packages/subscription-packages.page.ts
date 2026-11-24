@@ -1,25 +1,28 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { failureStatus } from '../../../../core/error/error.model';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { PERMISSIONS } from '../../../../constants/app.constants';
 import { AvailablePackageView } from '../../../../models/subscription.model';
 import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
 import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
+import { formatMoney } from '../../../../shared/utils/format-money';
 import { valueOr } from '../../../../shared/utils/resource-value';
-import { PackageCard } from '../../../onboarding/ui/package-card';
 import { SubscriptionPurchase } from '../../services/subscription-purchase.service';
 import { SubscriptionService } from '../../services/subscription.service';
+import { nextPackageIndex, packageKeyDirection } from './subscription-package-keyboard';
+import { SubscriptionPackagePlan } from './subscription-package-plan';
 import { SubscriptionPackagesSkeleton } from './subscription-packages.skeleton';
 
 /**
  * Choosing a package from the workspace — the way out of a free trial, or back in after a term
- * ran out. The cards are the onboarding ones; which packages can be picked is the server's
- * verdict (`isAvailable`), and whether it is free or paid is decided by the purchase response.
+ * ran out. Which packages can be picked is the server's verdict (`isAvailable`), and whether
+ * the next step is free or paid is decided by the purchase response, not by the catalogue.
  */
 @Component({
   selector: 'app-subscription-packages-page',
@@ -30,11 +33,24 @@ import { SubscriptionPackagesSkeleton } from './subscription-packages.skeleton';
     ErrorPanel,
     EmptyState,
     SubscriptionPackagesSkeleton,
-    PackageCard,
+    SubscriptionPackagePlan,
   ],
   template: `
     <div>
-      <a routerLink="/subscription" class="mb-2 inline-flex text-[13px] font-semibold text-info-text">
+      <a
+        routerLink="/subscription"
+        class="mb-3 inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-info-text no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
+      >
+        <svg
+          class="size-3.5 rtl:-scale-x-100"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M15 6 9 12l6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         {{ 'subscription.backToSubscription' | translate }}
       </a>
       <app-page-header
@@ -51,7 +67,10 @@ import { SubscriptionPackagesSkeleton } from './subscription-packages.skeleton';
         <app-subscription-packages-skeleton [label]="'subscription.packages.loading' | translate" />
       } @else if (loadFailed()) {
         <app-error-panel
-          [title]="(loadDenied() ? 'subscription.packages.noAccess' : 'subscription.packages.loadFailed') | translate"
+          [title]="
+            (loadDenied() ? 'subscription.packages.noAccess' : 'subscription.packages.loadFailed')
+              | translate
+          "
           [detail]="loadDenied() ? ('subscription.askOwner' | translate) : undefined"
           [retryLabel]="loadDenied() ? undefined : ('common.retry' | translate)"
           (retry)="packages.reload()"
@@ -62,30 +81,64 @@ import { SubscriptionPackagesSkeleton } from './subscription-packages.skeleton';
           [detail]="'subscription.packages.emptyBody' | translate"
         />
       } @else {
-        <h2 id="subscription-packages-heading" class="visually-hidden">
-          {{ 'subscription.packages.title' | translate }}
-        </h2>
-        <div class="auth-package-list" role="radiogroup" aria-labelledby="subscription-packages-heading">
-          @for (pkg of list(); track pkg.packageId) {
-            <app-package-card
+        @if (highlightKey(); as key) {
+          <p class="m-0 mb-4 max-w-2xl text-[13px] leading-5 text-text-muted">
+            {{ key | translate }}
+          </p>
+        }
+        <div
+          #plans
+          class="grid grid-cols-2 items-stretch gap-4 max-w768:grid-cols-1"
+          role="radiogroup"
+          tabindex="-1"
+          aria-labelledby="main-content-header"
+          (keydown)="onPackageKeydown($event)"
+        >
+          @for (pkg of list(); track pkg.packageId; let index = $index) {
+            <app-subscription-package-plan
               [package]="pkg"
               [selected]="selectedId() === pkg.packageId"
               [busy]="starting()"
-              (chosen)="selectedId.set($event.packageId)"
+              [tabIndex]="pkg.packageId === tabStop() ? 0 : -1"
+              [position]="index + 1"
+              [setSize]="list().length"
+              (chosen)="choose($event.packageId)"
             />
           }
         </div>
-        <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
-          <p class="m-0 text-[12px] text-text-muted">{{ hint() | translate }}</p>
-          <button
-            type="button"
-            class="btn-primary inline-flex h-9 cursor-pointer items-center rounded-lg border-0 px-3.5 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
-            [disabled]="selected() === null || starting()"
-            [attr.aria-busy]="starting()"
-            (click)="continue()"
+
+        <div
+          #decision
+          class="mt-4 rounded-[10px] border-[1.468px] border-solid border-border-button bg-surface px-4 py-3 shadow-shell-card"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 max-w768:flex-col max-w768:items-stretch"
           >
-            {{ action() | translate }}
-          </button>
+            <div class="min-w-0">
+              <p class="m-0 text-[14px] font-bold text-text">
+                {{ selected() ? chosenName() : ('subscription.packages.hintNone' | translate) }}
+              </p>
+              <p class="m-0 mt-0.5 text-[12px] leading-5 text-text-muted" aria-live="polite">
+                @if (selected()) {
+                  <span class="font-semibold text-text tabular-nums">{{ chosenPrice() }}</span>
+                  <span aria-hidden="true"> · </span>
+                  {{ hint() | translate }}
+                } @else {
+                  {{ 'subscription.packages.compareHint' | translate }}
+                }
+              </p>
+            </div>
+            <button
+              type="button"
+              data-ui="packages-continue"
+              [class]="continueButton"
+              [disabled]="selected() === null || starting()"
+              [attr.aria-busy]="starting()"
+              (click)="continue()"
+            >
+              {{ (starting() ? 'common.working' : action()) | translate }}
+            </button>
+          </div>
         </div>
       }
     </div>
@@ -95,7 +148,14 @@ export class SubscriptionPackagesPage {
   private readonly subscriptions = inject(SubscriptionService);
   private readonly purchase = inject(SubscriptionPurchase);
   private readonly session = inject(SessionStore);
+  private readonly language = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
+  private readonly plans = viewChild<ElementRef<HTMLElement>>('plans');
+  private readonly decision = viewChild<ElementRef<HTMLElement>>('decision');
+
+  protected readonly continueButton =
+    'btn-primary inline-flex h-10 min-w-40 cursor-pointer items-center justify-center rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50 max-w768:w-full';
 
   protected readonly canManage = computed(() =>
     this.session.hasPermission(PERMISSIONS.subscriptionsManage),
@@ -118,9 +178,32 @@ export class SubscriptionPackagesPage {
   );
   protected readonly starting = signal(false);
 
+  /** One sentence for a package Brooch suggested. It is never pre-selected. */
+  protected readonly highlightKey = computed(() => {
+    const pkg = this.list().find((item) => item.isPrivate || item.isRecommended);
+    if (!pkg) {
+      return null;
+    }
+    return pkg.isPrivate
+      ? 'onboarding.package.recommended.exclusiveMessage'
+      : 'onboarding.package.recommended.message';
+  });
+
+  /** The single tab stop: the choice, or the first package that can be picked. */
+  protected readonly tabStop = computed(() => {
+    const available = this.list().filter((pkg) => pkg.isAvailable);
+    const selected = this.selectedId();
+    if (selected && available.some((pkg) => pkg.packageId === selected)) {
+      return selected;
+    }
+    return available[0]?.packageId ?? null;
+  });
+
   /** The catalogue's `requiresPayment` only picks the wording; the purchase response decides. */
   protected readonly action = computed(() =>
-    this.selected()?.requiresPayment ? 'subscription.packages.toPayment' : 'subscription.packages.start',
+    this.selected()?.requiresPayment
+      ? 'subscription.packages.toPayment'
+      : 'subscription.packages.start',
   );
   protected readonly hint = computed(() => {
     const pkg = this.selected();
@@ -129,6 +212,51 @@ export class SubscriptionPackagesPage {
     }
     return pkg.requiresPayment ? 'subscription.packages.hintPay' : 'subscription.packages.hintFree';
   });
+
+  protected readonly chosenName = computed(() => {
+    const pkg = this.selected();
+    return pkg ? this.language.pick(pkg.nameAr, pkg.nameEn) : '';
+  });
+
+  protected readonly chosenPrice = computed(() => {
+    const pkg = this.selected();
+    if (pkg === null) {
+      return '';
+    }
+    const language = this.language.current();
+    return pkg.isFree
+      ? (this.translate.instant('onboarding.package.free') as string)
+      : formatMoney(pkg.price, pkg.currency, language);
+  });
+
+  protected choose(packageId: string): void {
+    this.selectedId.set(packageId);
+    queueMicrotask(() => {
+      const bar = this.decision()?.nativeElement;
+      if (typeof bar?.scrollIntoView === 'function') {
+        bar.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  protected onPackageKeydown(event: KeyboardEvent): void {
+    const direction = packageKeyDirection(event.key, this.language.current() === 'ar');
+    if (direction === null) {
+      return;
+    }
+    const available = this.list().filter((pkg) => pkg.isAvailable);
+    if (available.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    const current = available.findIndex((pkg) => pkg.packageId === this.selectedId());
+    const packageId = available[nextPackageIndex(current, available.length, direction)]?.packageId;
+    if (!packageId) {
+      return;
+    }
+    this.selectedId.set(packageId);
+    queueMicrotask(() => this.focusPackage(packageId));
+  }
 
   protected async continue(): Promise<void> {
     const pkg = this.selected();
@@ -142,8 +270,15 @@ export class SubscriptionPackagesPage {
     }
     this.starting.set(false);
     if (outcome.code === 'SubscriptionOperation.AlreadyPending') {
-      // A purchase is already open; the Subscription page offers to continue it.
       void this.router.navigate(['/subscription']);
     }
+  }
+
+  private focusPackage(packageId: string): void {
+    const root = this.plans()?.nativeElement;
+    const button = root?.querySelector<HTMLButtonElement>(
+      `[data-package-id="${CSS.escape(packageId)}"]`,
+    );
+    button?.focus();
   }
 }

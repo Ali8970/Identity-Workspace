@@ -24,7 +24,7 @@
       "selectionRestart": "Please sign in again to choose a company.",
       "intentBanner": "After you sign in, we will open the application you came from.",
       "retryIn": "Try again in {{seconds}}s",
-      
+
       "activatedBanner": "Your password is set. Sign in to continue.",
       "titleContinue": "Continue to your app",
       "subtitleContinue": "Sign in to open the Brooch application you requested."
@@ -1183,7 +1183,7 @@
     "backToSubscription": "Back to subscription",
     "packages": {
       "title": "Choose a package",
-      "lead": "Prices include VAT and cover the whole term. You can see what each package includes before you pay.",
+      "lead": "Compare what each package includes. The price covers the whole term and includes VAT.",
       "loading": "Loading the packages",
       "loadFailed": "The packages could not be loaded",
       "noAccess": "You can’t choose a package",
@@ -1193,7 +1193,13 @@
       "start": "Continue",
       "hintNone": "Choose a package to continue.",
       "hintPay": "You pay on the next step.",
-      "hintFree": "Nothing to pay. The package starts now."
+      "hintFree": "Nothing to pay. The package starts now.",
+      "compareHint": "Nothing is charged until you continue.",
+      "applications": "Applications",
+      "included": "Included",
+      "select": "Select",
+      "selected": "Selected",
+      "currentBadge": "Current package"
     },
     "result": {
       "provisioning": {

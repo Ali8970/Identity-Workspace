@@ -23,6 +23,7 @@ const GROWTH = {
   requiresPayment: true,
   isFreeTrial: false,
   includedApplications: ['crm'],
+  features: [],
   isAvailable: true,
   disabledReason: null,
   vatAmount: null,
@@ -35,7 +36,9 @@ describe('SubscriptionPackagesPage', () => {
   let loadPackages: ReturnType<typeof vi.fn>;
   let start: ReturnType<typeof vi.fn>;
 
-  async function render(permissions: string[]): Promise<ComponentFixture<SubscriptionPackagesPage>> {
+  async function render(
+    permissions: string[],
+  ): Promise<ComponentFixture<SubscriptionPackagesPage>> {
     loadPackages = vi.fn(() => of([GROWTH]));
     start = vi.fn(async () => ({ kind: 'refused', code: 'SubscriptionOperation.AlreadyPending' }));
     TestBed.configureTestingModule({
@@ -63,17 +66,16 @@ describe('SubscriptionPackagesPage', () => {
 
   it('does not offer packages to someone who cannot buy one', async () => {
     const fixture = await render([PERMISSIONS.subscriptionsRead]);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('subscription.packages.noAccess');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'subscription.packages.noAccess',
+    );
     expect(loadPackages).not.toHaveBeenCalled();
   });
 
   it('buys the chosen package, and sends an open purchase back to the subscription', async () => {
     const fixture = await render([PERMISSIONS.subscriptionsManage]);
     const root = fixture.nativeElement as HTMLElement;
-    const submit = () =>
-      Array.from(root.querySelectorAll('button')).find((item) =>
-        item.textContent?.includes('subscription.packages.'),
-      ) as HTMLButtonElement;
+    const submit = () => root.querySelector('[data-ui="packages-continue"]') as HTMLButtonElement;
     expect(submit().disabled).toBe(true);
 
     (root.querySelector('[role="radio"]') as HTMLButtonElement).click();
