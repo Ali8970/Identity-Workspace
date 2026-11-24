@@ -7,6 +7,7 @@ import {
   SubscriptionChangeResult,
   SubscriptionRenewalPreviewView,
 } from '../../../models/subscription.model';
+import { sortPackagesByDisplayOrder } from '../../../shared/utils/package-display-order';
 
 /** The workspace Subscription pages' view of the Subscription API. */
 @Service()
@@ -27,7 +28,7 @@ export class SubscriptionService {
   loadPackages(): Observable<AvailablePackageView[]> {
     return this.api
       .availablePackages()
-      .pipe(map((packages) => [...packages].sort((a, b) => a.displayOrder - b.displayOrder)));
+      .pipe(map((packages) => sortPackagesByDisplayOrder(packages)));
   }
 
   /**

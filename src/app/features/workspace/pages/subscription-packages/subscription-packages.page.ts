@@ -12,6 +12,7 @@ import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { formatMoney } from '../../../../shared/utils/format-money';
+import { sortPackagesByDisplayOrder } from '../../../../shared/utils/package-display-order';
 import { valueOr } from '../../../../shared/utils/resource-value';
 import { SubscriptionPurchase } from '../../services/subscription-purchase.service';
 import { SubscriptionService } from '../../services/subscription.service';
@@ -88,7 +89,7 @@ import { SubscriptionPackagesSkeleton } from './subscription-packages.skeleton';
         }
         <div
           #plans
-          class="grid grid-cols-2 items-stretch gap-4 max-w768:grid-cols-1"
+          class="grid grid-cols-3 items-stretch gap-4 max-w1024:grid-cols-2 max-w768:grid-cols-1"
           role="radiogroup"
           tabindex="-1"
           aria-labelledby="main-content-header"
@@ -167,7 +168,8 @@ export class SubscriptionPackagesPage {
     defaultValue: [] as AvailablePackageView[],
   });
 
-  protected readonly list = computed(() => valueOr(this.packages, []));
+  /** `displayOrder` from the catalogue. A shared number keeps the order the API sent. */
+  protected readonly list = computed(() => sortPackagesByDisplayOrder(valueOr(this.packages, [])));
   protected readonly showSkeleton = skeletonState(() => this.packages.isLoading());
   protected readonly loadFailed = computed(() => this.packages.status() === 'error');
   protected readonly loadDenied = computed(() => failureStatus(this.packages.error()) === 403);

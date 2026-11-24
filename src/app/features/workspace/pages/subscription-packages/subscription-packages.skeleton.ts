@@ -10,7 +10,7 @@ import { Skeleton, SkeletonHost, times } from '../../../../shared/ui/skeleton/sk
     <span class="visually-hidden">{{ label() }}</span>
 
     <div
-      class="grid grid-cols-2 items-stretch gap-4 max-w768:grid-cols-1"
+      class="grid grid-cols-3 items-stretch gap-4 max-w1024:grid-cols-2 max-w768:grid-cols-1"
       aria-hidden="true"
     >
       @for (card of cards; track card) {

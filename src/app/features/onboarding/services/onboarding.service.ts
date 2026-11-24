@@ -11,6 +11,7 @@ import {
   SubscriptionProvisioningRetryResult,
   SubscriptionRetryPaymentResult,
 } from '../../../models/subscription.model';
+import { sortPackagesByDisplayOrder } from '../../../shared/utils/package-display-order';
 import { CompanyProfileFormValue, TenantDto } from '../models/onboarding-feature.model';
 
 /**
@@ -39,7 +40,7 @@ export class OnboardingService {
   loadPackages(): Observable<AvailablePackageView[]> {
     return this.subscriptionApi
       .availablePackages()
-      .pipe(map((packages) => [...packages].sort((a, b) => a.displayOrder - b.displayOrder)));
+      .pipe(map((packages) => sortPackagesByDisplayOrder(packages)));
   }
 
   /** `null` preserves the stored value, so an untouched field is omitted rather than blanked. */
