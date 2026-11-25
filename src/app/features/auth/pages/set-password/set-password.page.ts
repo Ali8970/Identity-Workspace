@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormField, form, required, submit } from '@angular/forms/signals';
@@ -37,12 +38,17 @@ import { PasswordService } from '../../services/password.service';
             <li>{{ 'auth.setPassword.stepOpenLink' | translate }}</li>
           </ol>
 
-          <a class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50" routerLink="/login">
+          <a
+            class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
+            routerLink="/login"
+          >
             {{ 'common.backToLogin' | translate }}
           </a>
           <p class="auth-form__register">
             {{ 'auth.setPassword.needAccount' | translate }}
-            <a class="auth-form__link" routerLink="/register">{{ 'auth.login.register' | translate }}</a>
+            <a class="auth-form__link" routerLink="/register">{{
+              'auth.login.register' | translate
+            }}</a>
           </p>
         </div>
       } @else if (done()) {
@@ -106,7 +112,8 @@ import { PasswordService } from '../../services/password.service';
                 class="auth-field__toggle"
                 (click)="togglePasswordVisibility('password')"
                 [attr.aria-label]="
-                  (showPassword() ? 'auth.login.hidePassword' : 'auth.login.showPassword') | translate
+                  (showPassword() ? 'auth.login.hidePassword' : 'auth.login.showPassword')
+                    | translate
                 "
                 [attr.aria-pressed]="showPassword()"
               >
@@ -195,7 +202,7 @@ import { PasswordService } from '../../services/password.service';
             <button
               class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
               type="submit"
-              [disabled]="busy() || passwordForm().invalid()"
+              [disabled]="busy()"
             >
               <span class="auth-form__submit-inner">
                 @if (busy()) {
@@ -217,6 +224,8 @@ import { PasswordService } from '../../services/password.service';
   `,
 })
 export class SetPasswordPage {
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly passwordService = inject(PasswordService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -249,7 +258,11 @@ export class SetPasswordPage {
       return false;
     }
     const value = this.model();
-    return value.password !== '' && value.confirmPassword !== '' && value.password !== value.confirmPassword;
+    return (
+      value.password !== '' &&
+      value.confirmPassword !== '' &&
+      value.password !== value.confirmPassword
+    );
   });
 
   private readonly query = toSignal(
@@ -303,6 +316,7 @@ export class SetPasswordPage {
   protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
     this.submitted.set(true);
+    this.focusFirstInvalid();
     await submit(this.passwordForm, async () => {
       this.busy.set(true);
       try {
@@ -310,9 +324,7 @@ export class SetPasswordPage {
         if (value.password !== value.confirmPassword) {
           return;
         }
-        await firstValueFrom(
-          this.passwordService.setPassword(this.userId(), this.code(), value),
-        );
+        await firstValueFrom(this.passwordService.setPassword(this.userId(), this.code(), value));
         this.passwordService.clearAuthFlow();
         const reachedLogin = await this.router.navigate(['/login'], {
           queryParams: { activated: '1' },

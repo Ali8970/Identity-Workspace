@@ -1,4 +1,13 @@
-import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
@@ -74,6 +83,7 @@ import { LoginService } from '../../services/login.service';
               id="login-email"
               class="auth-field__input"
               [class.auth-field__input--invalid]="emailInvalid()"
+              [attr.aria-describedby]="emailInvalid() ? 'login-email-error' : null"
               type="email"
               autocomplete="username"
               inputmode="email"
@@ -150,7 +160,7 @@ import { LoginService } from '../../services/login.service';
           <button
             class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
             type="submit"
-            [disabled]="busy() || loginForm().invalid() || globalErrors.retryAfter() > 0"
+            [disabled]="busy() || globalErrors.retryAfter() > 0"
           >
             <span class="auth-form__submit-inner">
               @if (busy()) {
@@ -178,6 +188,8 @@ import { LoginService } from '../../services/login.service';
   `,
 })
 export class LoginPage {
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly loginService = inject(LoginService);
   protected readonly globalErrors = inject(GlobalErrorService);
   private readonly sso = inject(SsoHandshakeService);
@@ -273,14 +285,12 @@ export class LoginPage {
     // Always probe: login() may have left stage=Active with no /me payload.
     if (event.persisted || this.session.isAuthenticated()) {
       this.redirecting.set(true);
-      void firstValueFrom(redirectAwayIfAuthenticated(this.session, this.router)).then(
-        (left) => {
-          if (!left) {
-            this.redirecting.set(false);
-            this.busy.set(false);
-          }
-        },
-      );
+      void firstValueFrom(redirectAwayIfAuthenticated(this.session, this.router)).then((left) => {
+        if (!left) {
+          this.redirecting.set(false);
+          this.busy.set(false);
+        }
+      });
       return;
     }
     this.redirecting.set(false);
@@ -290,6 +300,7 @@ export class LoginPage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
+    this.focusFirstInvalid();
     void submit(this.loginForm, async () => {
       this.busy.set(true);
       this.globalErrors.clear();

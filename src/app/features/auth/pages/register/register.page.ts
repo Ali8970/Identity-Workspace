@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { RouterLink } from '@angular/router';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -32,14 +33,14 @@ interface RegisterOutcome {
             {{
               (isNewRegistration()
                 ? 'auth.register.successNewTitle'
-                : 'auth.register.successExistingTitle') | translate
+                : 'auth.register.successExistingTitle'
+              ) | translate
             }}
           </h1>
 
           <p class="auth-success__message">
             {{
-              successMessageKey()
-                | translate: { company: companyName(), email: registeredEmail() }
+              successMessageKey() | translate: { company: companyName(), email: registeredEmail() }
             }}
           </p>
 
@@ -78,7 +79,11 @@ interface RegisterOutcome {
             >
               {{ 'auth.register.signIn' | translate }}
             </a>
-            <button type="button" class="auth-form__link justify-self-center" (click)="registerAnother()">
+            <button
+              type="button"
+              class="auth-form__link justify-self-center"
+              (click)="registerAnother()"
+            >
               {{ 'auth.register.registerAnother' | translate }}
             </button>
           }
@@ -220,7 +225,7 @@ interface RegisterOutcome {
             <button
               class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
               type="submit"
-              [disabled]="busy() || registerForm().invalid()"
+              [disabled]="busy()"
             >
               <span class="auth-form__submit-inner">
                 @if (busy()) {
@@ -246,6 +251,8 @@ interface RegisterOutcome {
   },
 })
 export class RegisterPage {
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly registerService = inject(RegisterService);
   private readonly language = inject(LanguageService);
 
@@ -295,6 +302,7 @@ export class RegisterPage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
+    this.focusFirstInvalid();
     void submit(this.registerForm, async () => {
       this.busy.set(true);
       try {
