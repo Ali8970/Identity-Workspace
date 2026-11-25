@@ -286,7 +286,8 @@
     "status": {
       "Active": "نشط",
       "Suspended": "موقوف",
-      "Removed": "محذوف"
+      "Removed": "محذوف",
+      "PendingActivation": "بانتظار التفعيل"
     },
     "search": "ابحث بالاسم أو البريد",
     "otherFilters": "فلاتر أخرى",

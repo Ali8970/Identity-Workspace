@@ -286,7 +286,8 @@
     "status": {
       "Active": "Active",
       "Suspended": "Suspended",
-      "Removed": "Removed"
+      "Removed": "Removed",
+      "PendingActivation": "Pending activation"
     },
     "search": "Search name or email",
     "otherFilters": "Other filters",
