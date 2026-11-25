@@ -896,6 +896,8 @@
     "englishName": "اسم الشركة (إنجليزي)",
     "arabicNamePlaceholder": "مثال: اسم الشركة بالعربية",
     "englishNamePlaceholder": "مثال: Brooch Trading Co.",
+    "arabicNameRequired": "أدخل اسم الشركة بالعربية.",
+    "englishNameRequired": "أدخل اسم الشركة بالإنجليزية.",
     "continue": "متابعة",
     "continueToPayment": "المتابعة إلى الدفع",
     "activate": "تفعيل هذه الخطة",

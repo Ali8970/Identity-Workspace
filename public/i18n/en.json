@@ -896,6 +896,8 @@
     "englishName": "Company name (English)",
     "arabicNamePlaceholder": "e.g. Company name in Arabic",
     "englishNamePlaceholder": "e.g. Brooch Trading Co.",
+    "arabicNameRequired": "Enter the company name in Arabic.",
+    "englishNameRequired": "Enter the company name in English.",
     "continue": "Continue",
     "continueToPayment": "Continue to payment",
     "activate": "Activate this plan",

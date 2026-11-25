@@ -3,7 +3,8 @@ import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FormField, form, required, submit } from '@angular/forms/signals';
+import { FormField, form, required, requiredError, submit, validate } from '@angular/forms/signals';
+import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { firstValueFrom, forkJoin, map, of } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { BroochError, clientError, failureStatus } from '../../../../core/error/error.model';
@@ -111,6 +112,8 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
                 <input
                   id="onboarding-ar"
                   class="auth-field__input"
+                  [class.auth-field__input--invalid]="arabicInvalid()"
+                  [attr.aria-describedby]="arabicInvalid() ? 'onboarding-ar-error' : null"
                   type="text"
                   [attr.dir]="uiDir()"
                   [attr.lang]="language.current()"
@@ -119,6 +122,11 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
                   [formField]="companyForm.arabicCompanyName"
                 />
               </div>
+              @if (arabicInvalid()) {
+                <p class="auth-field__error" id="onboarding-ar-error">
+                  {{ 'onboarding.arabicNameRequired' | translate }}
+                </p>
+              }
             </div>
 
             <div class="auth-field">
@@ -135,6 +143,8 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
                 <input
                   id="onboarding-en"
                   class="auth-field__input"
+                  [class.auth-field__input--invalid]="englishInvalid()"
+                  [attr.aria-describedby]="englishInvalid() ? 'onboarding-en-error' : null"
                   type="text"
                   [attr.dir]="uiDir()"
                   [attr.lang]="language.current()"
@@ -143,6 +153,11 @@ const NO_PACKAGE_STEP: PackageStepData = { packages: [], subscribed: false, pend
                   [formField]="companyForm.englishCompanyName"
                 />
               </div>
+              @if (englishInvalid()) {
+                <p class="auth-field__error" id="onboarding-en-error">
+                  {{ 'onboarding.englishNameRequired' | translate }}
+                </p>
+              }
             </div>
           </section>
 
@@ -437,7 +452,20 @@ export class OnboardingPage {
   protected readonly companyForm = form(this.companyModel, (schema) => {
     required(schema.arabicCompanyName);
     required(schema.englishCompanyName);
+    // A name made only of spaces is as empty as no name.
+    validate(schema.arabicCompanyName, ({ value }) => notBlank(value()));
+    validate(schema.englishCompanyName, ({ value }) => notBlank(value()));
   });
+
+  /** Messages appear once Continue was pressed, like the sign-in forms. */
+  private readonly companySubmitted = signal(false);
+  protected readonly arabicInvalid = computed(
+    () => this.companySubmitted() && this.companyForm.arabicCompanyName().invalid(),
+  );
+  protected readonly englishInvalid = computed(
+    () => this.companySubmitted() && this.companyForm.englishCompanyName().invalid(),
+  );
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
 
   constructor() {
     // GET /tenant is the authority on whether the package step is already done — it also
@@ -513,6 +541,8 @@ export class OnboardingPage {
 
   protected saveCompany(event: Event): void {
     event.preventDefault();
+    this.companySubmitted.set(true);
+    this.focusFirstInvalid();
     void submit(this.companyForm, async () => {
       this.busy.set(true);
       try {
@@ -617,4 +647,8 @@ export class OnboardingPage {
     this.checkout.clear();
     void this.router.navigate(['/applications'], { replaceUrl: true });
   }
+}
+
+function notBlank(value: string) {
+  return value.length > 0 && value.trim() === '' ? requiredError() : undefined;
 }
