@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { isHandledApiError } from '../../../../core/error/error.model';
 import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { RouterLink } from '@angular/router';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
@@ -144,6 +145,11 @@ export class ForgotPasswordPage {
         await firstValueFrom(this.passwordService.requestForgotPassword(emailValue));
         this.submittedEmail.set(emailValue);
         this.done.set(true);
+      } catch (error: unknown) {
+        // Already on the banner; only a real fault goes on.
+        if (!isHandledApiError(error)) {
+          throw error;
+        }
       } finally {
         this.busy.set(false);
       }

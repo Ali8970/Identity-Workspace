@@ -2,7 +2,9 @@ import { Type, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { normalizeError } from '../../../core/error/normalize-error';
 import { SessionStore } from '../../../core/auth/session.store';
 import { SsoHandshakeService } from '../../../core/auth/sso-handshake.service';
 import { LoginService } from '../services/login.service';
@@ -18,8 +20,14 @@ import { SetPasswordPage } from './set-password/set-password.page';
  * ACC-001 (#3105): on every sign-in form an empty submit must be possible and must explain
  * itself — a message under each wrong field, the cursor on the first one, nothing sent.
  */
+interface NodeEvents {
+  on(event: string, listener: (reason: unknown) => void): void;
+  off(event: string, listener: (reason: unknown) => void): void;
+}
+
 describe('Sign-in forms — submitting with empty fields', () => {
   const sent = vi.fn();
+  let signInResult = () => of({}) as ReturnType<typeof of>;
 
   function setup(): void {
     sent.mockReset();
@@ -48,7 +56,7 @@ describe('Sign-in forms — submitting with empty fields', () => {
               justActivated: false,
               email: null,
             }),
-            signIn: (...args: unknown[]) => (sent(...args), of({})),
+            signIn: (...args: unknown[]) => (sent(...args), signInResult()),
             refreshSession: () => of(undefined),
             clearFlow: () => undefined,
             clearIntent: () => undefined,
@@ -137,4 +145,45 @@ describe('Sign-in forms — submitting with empty fields', () => {
       TestBed.resetTestingModule();
     });
   }
+
+  /** ACC-003 (#3107): a refused sign-in is shown on the banner and leaves no unhandled error. */
+  it('a refused sign-in does not leave an unhandled error behind', async () => {
+    setup();
+    const refused = normalizeError(
+      new HttpErrorResponse({ status: 401, error: { code: 'Identity.InvalidCredentials' } }),
+    );
+    signInResult = () => throwError(() => refused) as unknown as ReturnType<typeof of>;
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    // Vitest runs on Node: an escaped promise rejection is reported there.
+    const node = (globalThis as unknown as { process: NodeEvents }).process;
+    node.on('unhandledRejection', onUnhandled);
+    try {
+      const fixture: ComponentFixture<unknown> = TestBed.createComponent(LoginPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      for (const [id, value] of [
+        ['login-email', 'owner@example.com'],
+        ['login-password', 'Wrong#Pass1'],
+      ]) {
+        const input = root.querySelector(`#${id}`) as HTMLInputElement;
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      }
+      (root.querySelector('form button[type=submit]') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      expect(sent).toHaveBeenCalledTimes(1);
+      expect(unhandled).toEqual([]);
+      expect((root.querySelector('form button[type=submit]') as HTMLButtonElement).disabled).toBe(
+        false,
+      );
+      fixture.destroy();
+    } finally {
+      node.off('unhandledRejection', onUnhandled);
+      signInResult = () => of({}) as ReturnType<typeof of>;
+      TestBed.resetTestingModule();
+    }
+  });
 });

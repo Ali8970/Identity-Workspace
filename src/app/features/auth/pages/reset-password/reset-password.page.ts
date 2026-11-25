@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { isHandledApiError } from '../../../../core/error/error.model';
 import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -320,6 +321,11 @@ export class ResetPasswordPage {
           this.passwordService.completeReset(this.userId(), this.token(), value),
         );
         this.done.set(true);
+      } catch (error: unknown) {
+        // Already on the banner; only a real fault goes on.
+        if (!isHandledApiError(error)) {
+          throw error;
+        }
       } finally {
         this.busy.set(false);
       }

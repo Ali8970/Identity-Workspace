@@ -7,7 +7,12 @@ import { FormField, form, required, requiredError, submit, validate } from '@ang
 import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { firstValueFrom, forkJoin, map, of } from 'rxjs';
 import { SessionStore } from '../../../../core/auth/session.store';
-import { BroochError, clientError, failureStatus } from '../../../../core/error/error.model';
+import {
+  BroochError,
+  clientError,
+  failureStatus,
+  isHandledApiError,
+} from '../../../../core/error/error.model';
 import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { hasSubscription } from '../../../../enums/domain.enums';
 import { LanguageService } from '../../../../core/i18n/language.service';
@@ -549,6 +554,11 @@ export class OnboardingPage {
         await firstValueFrom(this.onboardingService.saveCompanyProfile(this.companyModel()));
         // The new /onboarding/package instance loads the catalogue itself — nothing to fetch here.
         await this.router.navigate(['/onboarding/package']);
+      } catch (error: unknown) {
+        // Already on the banner; only a real fault goes on.
+        if (!isHandledApiError(error)) {
+          throw error;
+        }
       } finally {
         this.busy.set(false);
       }

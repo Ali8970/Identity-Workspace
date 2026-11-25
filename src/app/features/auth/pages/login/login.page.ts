@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthFlowStore } from '../../../../core/auth/auth-flow.store';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { SsoHandshakeService } from '../../../../core/auth/sso-handshake.service';
-import { isNavigableRedirect } from '../../../../core/error/error.model';
+import { isNavigableRedirect, isHandledApiError } from '../../../../core/error/error.model';
 import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { redirectAwayIfAuthenticated } from '../../../../core/guards/auth.guards';
 import { AuthLayout } from '../../../../shared/ui/auth-layout/auth-layout';
@@ -327,6 +327,11 @@ export class LoginPage {
         await (target
           ? this.router.navigateByUrl(target, { replaceUrl: true })
           : this.router.navigate(['/'], { replaceUrl: true }));
+      } catch (error: unknown) {
+        // Already on the banner; only a real fault goes on.
+        if (!isHandledApiError(error)) {
+          throw error;
+        }
       } finally {
         this.busy.set(false);
       }
