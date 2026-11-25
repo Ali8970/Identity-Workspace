@@ -1199,7 +1199,10 @@
       "included": "Included",
       "select": "Select",
       "selected": "Selected",
-      "currentBadge": "Current package"
+      "currentBadge": "Current package",
+      "lockedTitle": "Your package is still active",
+      "lockedBody": "You are on {{name}} until {{date}}. A different package can’t be chosen while it is active — contact Brooch support to move to another package. You can renew it from the Subscription page when renewal opens.",
+      "lockedRefused": "You already have an active package. Contact Brooch support to move to another package."
     },
     "result": {
       "provisioning": {
