@@ -61,6 +61,22 @@ describe('App', () => {
       expect(shown()).toBe(1);
     });
 
+    it('says "payment successful" only when a payment was made (ACC-009, #3113)', async () => {
+      TestBed.inject(OnboardedNotice).remember('paid');
+      await land('/session-expired');
+      expect(TestBed.inject(ToastService).toasts()[0]?.titleKey).toBe(
+        'onboarding.successToast.title',
+      );
+    });
+
+    it('greets a free activation without mentioning a payment (ACC-009, #3113)', async () => {
+      TestBed.inject(OnboardedNotice).remember('free');
+      await land('/session-expired');
+      expect(TestBed.inject(ToastService).toasts()[0]?.titleKey).toBe(
+        'onboarding.successToast.readyTitle',
+      );
+    });
+
     it('stays out of the result screens, which already celebrate', async () => {
       TestBed.inject(OnboardedNotice).remember();
 

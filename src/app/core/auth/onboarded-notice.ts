@@ -9,6 +9,21 @@ export const PAYMENT_SUCCEEDED_TOAST = {
   messageKey: 'onboarding.successToast.body',
 } as const;
 
+/** The same toast for a purchase that cost nothing — or when it is not known what was bought. */
+export const PACKAGE_READY_TOAST = {
+  tone: 'success',
+  titleKey: 'onboarding.successToast.readyTitle',
+  messageKey: 'onboarding.successToast.readyBody',
+} as const;
+
+/** What was completed: a payment is only celebrated as one when one was actually made. */
+export type CompletedPurchase = 'paid' | 'free';
+
+/** The toast for the purchase that was remembered; unknown is treated as "no payment claimed". */
+export function completionToast(kind: CompletedPurchase | null) {
+  return kind === 'paid' ? PAYMENT_SUCCEEDED_TOAST : PACKAGE_READY_TOAST;
+}
+
 /** Long enough to survive the sign-out and the trip to `/login`, short enough to never go stale. */
 const NOTICE_TTL_MS = 10 * 60_000;
 
@@ -21,13 +36,13 @@ const NOTICE_TTL_MS = 10 * 60_000;
  * first and lost to the reload; instead the notice stays pending until the toast it raised has
  * actually been seen out, and only then is cleared.
  *
- * Only a timestamp is stored — no token, no amount, no ids.
+ * Only a timestamp and "paid" / "free" are stored — no token, no amount, no ids.
  */
 @Service()
 export class OnboardedNotice {
-  remember(): void {
+  remember(kind: CompletedPurchase = 'paid'): void {
     try {
-      sessionStorage.setItem(STORAGE_KEY, String(Date.now()));
+      sessionStorage.setItem(STORAGE_KEY, `${Date.now()}:${kind}`);
     } catch {
       // Blocked storage only costs the toast on an unplanned sign-out; the URL flag still works.
     }
@@ -36,10 +51,23 @@ export class OnboardedNotice {
   /** True while a completed purchase is waiting to be celebrated. Reading does not clear it. */
   pending(): boolean {
     try {
-      const stored = Number(sessionStorage.getItem(STORAGE_KEY));
+      const stored = Number((sessionStorage.getItem(STORAGE_KEY) ?? '').split(':')[0]);
       return Number.isFinite(stored) && stored > 0 && Date.now() - stored < NOTICE_TTL_MS;
     } catch {
       return false;
+    }
+  }
+
+  /** Whether the remembered purchase was paid or free; null when nothing (readable) is pending. */
+  kind(): CompletedPurchase | null {
+    if (!this.pending()) {
+      return null;
+    }
+    try {
+      const kind = (sessionStorage.getItem(STORAGE_KEY) ?? '').split(':')[1];
+      return kind === 'free' || kind === 'paid' ? kind : 'paid';
+    } catch {
+      return null;
     }
   }
 

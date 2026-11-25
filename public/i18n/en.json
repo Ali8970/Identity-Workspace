@@ -918,7 +918,9 @@
     "redirecting": "Activating your workspace…",
     "successToast": {
       "title": "Payment successful",
-      "body": "Your workspace is ready. Sign in again to start using it."
+      "body": "Your workspace is ready. Sign in again to start using it.",
+      "readyTitle": "Your workspace is ready",
+      "readyBody": "Your package is active. Sign in again to start using it."
     },
     "noPackages": "No packages are available right now. Contact support or try again later.",
     "package": {
