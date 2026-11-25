@@ -139,7 +139,13 @@
       "ownerBadge": "Owner",
       "subscriptionBadge": "Active subscription",
       "emptyList": "No companies are available for selection. Sign in again or contact your administrator.",
-      "redirecting": "Opening your application…"
+      "redirecting": "Opening your application…",
+      "status": {
+        "Onboarding": "Setting up",
+        "Active": "Active",
+        "Suspended": "Suspended",
+        "Disabled": "Disabled"
+      }
     },
     "denied": {
       "title": "You cannot open this page",

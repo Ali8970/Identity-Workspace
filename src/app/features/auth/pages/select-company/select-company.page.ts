@@ -93,7 +93,7 @@ import { SelectCompanyService } from '../../services/select-company.service';
                     </span>
                   }
                   @if (company.status) {
-                    <span class="auth-company-card__badge">{{ company.status }}</span>
+                    <span class="auth-company-card__badge">{{ statusLabel(company.status) }}</span>
                   }
                 </span>
               </span>
@@ -113,12 +113,7 @@ import { SelectCompanyService } from '../../services/select-company.service';
       }
 
       <p class="auth-form__register">
-        <button
-          class="auth-form__link"
-          type="button"
-          [disabled]="busy()"
-          (click)="backToSignIn()"
-        >
+        <button class="auth-form__link" type="button" [disabled]="busy()" (click)="backToSignIn()">
           {{ 'common.backToLogin' | translate }}
         </button>
       </p>
@@ -134,6 +129,11 @@ export class SelectCompanyPage {
   private readonly sso = inject(SsoHandshakeService);
   private readonly router = inject(Router);
   protected readonly language = inject(LanguageService);
+
+  /** The company's status in the page language; a status the app does not know yet shows as sent. */
+  protected statusLabel(status: string): string {
+    return this.language.labelOr(`auth.selectCompany.status.${status}`, status);
+  }
   /** Injected directly rather than reached through SelectCompanyService. */
   protected readonly flow = inject(AuthFlowStore);
 
@@ -145,7 +145,6 @@ export class SelectCompanyPage {
   protected readonly busy = signal(false);
   protected readonly selectingId = signal<string | null>(null);
   protected readonly redirecting = signal(false);
-
 
   protected onPageShow(): void {
     this.redirecting.set(false);

@@ -139,7 +139,13 @@
       "ownerBadge": "مالك",
       "subscriptionBadge": "اشتراك نشط",
       "emptyList": "لا توجد شركات متاحة للاختيار. سجّل الدخول مجدداً أو تواصل مع المسؤول.",
-      "redirecting": "جاري فتح التطبيق…"
+      "redirecting": "جاري فتح التطبيق…",
+      "status": {
+        "Onboarding": "قيد الإعداد",
+        "Active": "نشطة",
+        "Suspended": "موقوفة",
+        "Disabled": "معطّلة"
+      }
     },
     "denied": {
       "title": "لا يمكنك فتح هذه الصفحة",
