@@ -1,0 +1,10 @@
+echo "🔍 Running build validation before push..."
+
+npm run validate:build
+
+if [ $? -ne 0 ]; then
+  echo "❌ Build validation failed. Please fix the errors before pushing."
+  exit 1
+fi
+
+echo "✅ Build validation passed! Proceeding with push..."
