@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { BroochError } from '../../../../core/error/error.model';
+import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
@@ -745,6 +747,7 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
         [grantScope]="grantScope()"
         [grantScopeLoading]="grantScopeLoading()"
         [saving]="busy()"
+        [duplicateEmail]="inviteDuplicate()"
         (closed)="closeInvite()"
         (submitted)="onInvite($event)"
       />
@@ -767,6 +770,7 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
   `,
 })
 export class MembersPage {
+  private readonly globalErrors = inject(GlobalErrorService);
   private readonly membersService = inject(MembersService);
   private readonly session = inject(SessionStore);
   private readonly applicationLabels = inject(ApplicationLabels);
@@ -824,6 +828,8 @@ export class MembersPage {
 
   protected readonly busy = signal(false);
   protected readonly inviteOpen = signal(false);
+  /** The email the server refused as already a member — shown under the field, not on the banner. */
+  protected readonly inviteDuplicate = signal<string | null>(null);
   protected readonly inviteResult = signal<AddMemberResult | null>(null);
   protected readonly grantScope = signal<RoleGrantScope | null>(null);
   protected readonly grantScopeLoading = signal(false);
@@ -1135,6 +1141,7 @@ export class MembersPage {
       return;
     }
     this.inviteOpen.set(false);
+    this.inviteDuplicate.set(null);
   }
 
   protected setEditRoleIds(roleIds: string[]): void {
@@ -1263,6 +1270,7 @@ export class MembersPage {
     }
     this.busy.set(true);
     this.inviteResult.set(null);
+    this.inviteDuplicate.set(null);
     try {
       const result = await firstValueFrom(
         this.membersService.inviteMember(value, this.inviteCatalog()),
@@ -1273,8 +1281,13 @@ export class MembersPage {
       // typed values intact, so nobody has to re-enter the form to retry.
       this.inviteOpen.set(false);
       this.directory.reload();
-    } catch {
+    } catch (error: unknown) {
       this.busy.set(false);
+      if ((error as BroochError | null)?.code === 'Membership.DuplicateForTenant') {
+        // Said under the Email field instead, where it can be fixed.
+        this.globalErrors.clear();
+        this.inviteDuplicate.set(value.email);
+      }
     }
   }
 }

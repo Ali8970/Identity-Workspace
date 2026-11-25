@@ -337,6 +337,7 @@
     "noTeams": "No teams",
     "noAccess": "This member has no roles or teams in any application.",
     "invite": {
+      "alreadyMember": "This person is already a member of this company.",
       "lead": "Three steps: who, what they can access, then confirm.",
       "stepsLabel": "Invite steps",
       "stepWho": "Who",
@@ -502,6 +503,7 @@
       "code": "Role code",
       "codePlaceholder": "e.g. SALES_MANAGER",
       "codeHint": "Letters, numbers, hyphens and underscores. Saved in capitals and can't be changed later.",
+      "codeTaken": "This role code is already used in your company. Choose another one.",
       "codeRequired": "Enter a role code.",
       "codePattern": "Use only letters, numbers, hyphens and underscores — no spaces.",
       "description": "Description",

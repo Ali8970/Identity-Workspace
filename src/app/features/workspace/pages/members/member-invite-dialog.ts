@@ -4,10 +4,12 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import {
   FormField,
@@ -142,7 +144,13 @@ function emptyInvite(): AddMemberFormValue {
                 aria-hidden="true"
               >
                 @if (stepIndex() > i) {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="size-3.5">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    class="size-3.5"
+                  >
                     <path d="m5 12 5 5L19 7" />
                   </svg>
                 } @else {
@@ -178,10 +186,7 @@ function emptyInvite(): AddMemberFormValue {
                   </p>
 
                   <div class="mb-4 flex flex-col gap-1.5">
-                    <label
-                      class="text-[12px] font-semibold text-text-muted"
-                      for="invite-email"
-                    >
+                    <label class="text-[12px] font-semibold text-text-muted" for="invite-email">
                       {{ 'members.email' | translate }}
                       <span class="text-danger" aria-hidden="true">*</span>
                     </label>
@@ -224,10 +229,7 @@ function emptyInvite(): AddMemberFormValue {
 
                   <div class="mb-2 grid grid-cols-2 gap-3 max-w480:grid-cols-1">
                     <div class="flex flex-col gap-1.5">
-                      <label
-                        class="text-[12px] font-semibold text-text-muted"
-                        for="invite-name-ar"
-                      >
+                      <label class="text-[12px] font-semibold text-text-muted" for="invite-name-ar">
                         {{ 'members.nameAr' | translate }}
                       </label>
                       <input
@@ -246,10 +248,7 @@ function emptyInvite(): AddMemberFormValue {
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                      <label
-                        class="text-[12px] font-semibold text-text-muted"
-                        for="invite-name-en"
-                      >
+                      <label class="text-[12px] font-semibold text-text-muted" for="invite-name-en">
                         {{ 'members.nameEn' | translate }}
                       </label>
                       <input
@@ -288,7 +287,10 @@ function emptyInvite(): AddMemberFormValue {
                   >
                     {{ 'members.invite.accessSection' | translate }}
                   </h3>
-                  <p class="m-0 mb-4 text-[13px] leading-normal text-text-muted" id="invite-apps-lead">
+                  <p
+                    class="m-0 mb-4 text-[13px] leading-normal text-text-muted"
+                    id="invite-apps-lead"
+                  >
                     {{ 'members.invite.accessLead' | translate }}
                   </p>
 
@@ -337,7 +339,12 @@ function emptyInvite(): AddMemberFormValue {
                           </span>
                           @if (isApplicationSelected(app.key)) {
                             <span class="workspace-invite-app__tick" aria-hidden="true">
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                              >
                                 <path d="m5 12 5 5L19 7" />
                               </svg>
                             </span>
@@ -450,15 +457,14 @@ function emptyInvite(): AddMemberFormValue {
                                 </label>
                               } @empty {
                                 <p class="m-0 text-[12px] text-text-muted">
-                                  {{ 'members.invite.noRolesInApp' | translate: { app: app.label } }}
+                                  {{
+                                    'members.invite.noRolesInApp' | translate: { app: app.label }
+                                  }}
                                 </p>
                               }
 
                               @for (role of selectedOwnerRoles(app); track role.id) {
-                                <aside
-                                  class="workspace-invite__warning"
-                                  role="note"
-                                >
+                                <aside class="workspace-invite__warning" role="note">
                                   {{
                                     'members.invite.ownerWarning'
                                       | translate: { role: roleName(role), app: app.label }
@@ -508,7 +514,9 @@ function emptyInvite(): AddMemberFormValue {
                                 </label>
                               } @empty {
                                 <p class="m-0 text-[12px] text-text-muted">
-                                  {{ 'members.invite.noTeamsInApp' | translate: { app: app.label } }}
+                                  {{
+                                    'members.invite.noTeamsInApp' | translate: { app: app.label }
+                                  }}
                                 </p>
                               }
                             </div>
@@ -519,7 +527,11 @@ function emptyInvite(): AddMemberFormValue {
                   </div>
 
                   @if (errors().roles; as message) {
-                    <p class="m-0 mt-3 text-[12px] text-danger" id="invite-roles-error" role="alert">
+                    <p
+                      class="m-0 mt-3 text-[12px] text-danger"
+                      id="invite-roles-error"
+                      role="alert"
+                    >
                       {{ message | translate }}
                     </p>
                   } @else if (selectedApplications().length > 0) {
@@ -545,16 +557,22 @@ function emptyInvite(): AddMemberFormValue {
 
                   <div class="workspace-invite-review__person">
                     <div>
-                      <p class="workspace-invite-review__kicker">{{ 'members.email' | translate }}</p>
+                      <p class="workspace-invite-review__kicker">
+                        {{ 'members.email' | translate }}
+                      </p>
                       <p class="workspace-invite-review__value">
                         <bdi class="ltr-text">{{ reviewEmail() }}</bdi>
                       </p>
                     </div>
                     <div>
-                      <p class="workspace-invite-review__kicker">{{ 'members.invite.name' | translate }}</p>
+                      <p class="workspace-invite-review__kicker">
+                        {{ 'members.invite.name' | translate }}
+                      </p>
                       <p class="workspace-invite-review__value workspace-invite-review__names">
                         @for (name of reviewNames(); track name.lang) {
-                          <span [attr.lang]="name.lang" [attr.dir]="name.dir">{{ name.value }}</span>
+                          <span [attr.lang]="name.lang" [attr.dir]="name.dir">{{
+                            name.value
+                          }}</span>
                         }
                       </p>
                     </div>
@@ -593,7 +611,9 @@ function emptyInvite(): AddMemberFormValue {
                                   {{ roleName(role) }}
                                 </li>
                               } @empty {
-                                <li class="workspace-invite-review__pill workspace-invite-review__pill--empty">
+                                <li
+                                  class="workspace-invite-review__pill workspace-invite-review__pill--empty"
+                                >
                                   {{ 'members.noRoles' | translate }}
                                 </li>
                               }
@@ -605,11 +625,15 @@ function emptyInvite(): AddMemberFormValue {
                             </p>
                             <ul class="workspace-invite-review__list">
                               @for (team of selectedTeamsOf(app); track team.id) {
-                                <li class="workspace-invite-review__pill workspace-invite-review__pill--team">
+                                <li
+                                  class="workspace-invite-review__pill workspace-invite-review__pill--team"
+                                >
                                   <bdi>{{ teamPath(team) }}</bdi>
                                 </li>
                               } @empty {
-                                <li class="workspace-invite-review__pill workspace-invite-review__pill--empty">
+                                <li
+                                  class="workspace-invite-review__pill workspace-invite-review__pill--empty"
+                                >
                                   {{ 'members.noTeams' | translate }}
                                 </li>
                               }
@@ -622,9 +646,7 @@ function emptyInvite(): AddMemberFormValue {
 
                   @if (ownerRoleCount() > 0) {
                     <aside class="workspace-invite__warning mt-3" role="note">
-                      {{
-                        'members.invite.reviewOwner' | translate: { count: ownerRoleCount() }
-                      }}
+                      {{ 'members.invite.reviewOwner' | translate: { count: ownerRoleCount() } }}
                     </aside>
                   }
 
@@ -715,6 +737,8 @@ export class MemberInviteDialog {
   readonly grantScope = input<RoleGrantScope | null>(null);
   readonly grantScopeLoading = input(false);
   readonly saving = input(false);
+  /** Set by the page when the server answered that this email is already a member here. */
+  readonly duplicateEmail = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<AddMemberFormValue>();
@@ -764,12 +788,31 @@ export class MemberInviteDialog {
     return this.applications().filter((application) => keys.has(application.key));
   });
 
+  /** The refused email is still the one typed — the message goes away once it is changed. */
+  private readonly emailIsDuplicate = computed(() => {
+    const refused = this.duplicateEmail();
+    return (
+      refused !== null && refused.trim().toLowerCase() === this.model().email.trim().toLowerCase()
+    );
+  });
+
+  /** A refused email sends the user back to the first step, to the field, with its message. */
+  private readonly backToDuplicateEmail = effect(() => {
+    if (this.duplicateEmail() !== null) {
+      untracked(() => {
+        this.step.set('identity');
+        this.focusInvalid();
+      });
+    }
+  });
+
   protected readonly errors = computed(() => ({
-    email: this.message(this.inviteForm.email(), {
-      required: 'members.invite.emailRequired',
-      email: 'members.invite.emailInvalid',
-      maxLength: 'members.invite.tooLong',
-    }),
+    email:
+      this.message(this.inviteForm.email(), {
+        required: 'members.invite.emailRequired',
+        email: 'members.invite.emailInvalid',
+        maxLength: 'members.invite.tooLong',
+      }) ?? (this.emailIsDuplicate() ? 'members.invite.alreadyMember' : null),
     applications: this.message(this.inviteForm.applicationKeys(), {
       minLength: 'members.invite.appsRequired',
     }),
@@ -1017,16 +1060,13 @@ export class MemberInviteDialog {
 
   private focusInvalid(): void {
     afterNextRender(
-      () =>
-        this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      () => this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
       { injector: this.injector },
     );
   }
 
   private appLabel(key: string): string {
-    return (
-      this.applicationLabels.label(key) || this.language.labelOr(`roles.apps.${key}`, key)
-    );
+    return this.applicationLabels.label(key) || this.language.labelOr(`roles.apps.${key}`, key);
   }
 
   private message(field: FieldStatus, messages: Record<string, string>): string | null {
