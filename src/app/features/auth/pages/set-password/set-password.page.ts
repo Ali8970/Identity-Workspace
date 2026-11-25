@@ -2,7 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormField, form, required, submit } from '@angular/forms/signals';
+import { FormField, form, required, submit, validate } from '@angular/forms/signals';
+import { passwordMessageKey, passwordRuleError } from '../../utils/password-policy';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom, map } from 'rxjs';
 import { AuthLayout } from '../../../../shared/ui/auth-layout/auth-layout';
@@ -134,7 +135,7 @@ import { PasswordService } from '../../services/password.service';
             </div>
             @if (passwordInvalid()) {
               <p class="auth-field__error" id="set-password-error">
-                {{ 'auth.setPassword.passwordRequired' | translate }}
+                {{ passwordMessage() | translate }}
               </p>
             }
           </div>
@@ -236,6 +237,8 @@ export class SetPasswordPage {
   protected readonly model = signal({ password: '', confirmPassword: '' });
   protected readonly passwordForm = form(this.model, (schema) => {
     required(schema.password);
+    // The server's rules, checked here so they are explained under the field before sending.
+    validate(schema.password, ({ value }) => passwordRuleError(value()));
     required(schema.confirmPassword);
   });
 
@@ -249,6 +252,10 @@ export class SetPasswordPage {
 
   protected readonly passwordInvalid = computed(
     () => this.submitted() && this.passwordForm.password().invalid(),
+  );
+  /** The broken rule, or "required" when the field is empty. */
+  protected readonly passwordMessage = computed(() =>
+    passwordMessageKey(this.passwordForm.password().errors(), 'auth.setPassword.passwordRequired'),
   );
   protected readonly confirmInvalid = computed(
     () => this.submitted() && this.passwordForm.confirmPassword().invalid(),

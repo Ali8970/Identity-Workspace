@@ -73,7 +73,7 @@
       "confirm": "Confirm password",
       "passwordPlaceholder": "At least 8 characters",
       "confirmPlaceholder": "Re-enter your password",
-      "passwordHint": "Use at least 8 characters with a mix of letters and numbers.",
+      "passwordHint": "Use 8 to 16 characters, with an upper-case letter, a lower-case letter, a number and a symbol.",
       "passwordRequired": "Password is required.",
       "confirmRequired": "Please confirm your password.",
       "passwordMismatch": "Passwords do not match.",
@@ -116,7 +116,7 @@
       "confirm": "Confirm password",
       "passwordPlaceholder": "At least 8 characters",
       "confirmPlaceholder": "Re-enter your password",
-      "passwordHint": "Use at least 8 characters with a mix of letters and numbers.",
+      "passwordHint": "Use 8 to 16 characters, with an upper-case letter, a lower-case letter, a number and a symbol.",
       "passwordRequired": "New password is required.",
       "confirmRequired": "Please confirm your password.",
       "passwordMismatch": "Passwords do not match.",
@@ -129,6 +129,14 @@
       "invalidLink": "This reset link is not valid or has already been used. Request a fresh link.",
       "requestNew": "Request a new link",
       "codeHint": "This is not a one-time login code — it is the reset code from your email."
+    },
+    "passwordRules": {
+      "tooShort": "Use at least 8 characters.",
+      "tooLong": "Use no more than 16 characters.",
+      "upper": "Add an upper-case letter (A–Z).",
+      "lower": "Add a lower-case letter (a–z).",
+      "digit": "Add a number (0–9).",
+      "symbol": "Add a symbol, such as ! # @ or %."
     },
     "selectCompany": {
       "title": "Select company",

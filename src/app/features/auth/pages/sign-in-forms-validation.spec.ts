@@ -106,4 +106,35 @@ describe('Sign-in forms — submitting with empty fields', () => {
       TestBed.resetTestingModule();
     });
   }
+
+  /** ACC-006 (#3110): a weak password is explained under the field, before anything is sent. */
+  for (const [name, page, field] of [
+    ['Set password', SetPasswordPage, 'set-password'],
+    ['Reset password', ResetPasswordPage, 'reset-password'],
+  ] as [string, Type<unknown>, string][]) {
+    it(`${name}: shows the password rules and names the broken one under the field`, async () => {
+      setup();
+      const fixture: ComponentFixture<unknown> = TestBed.createComponent(page);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.textContent).toContain('auth.');
+      const type = (id: string, value: string) => {
+        const input = root.querySelector(`#${id}`) as HTMLInputElement;
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      };
+      type(field, 'abc');
+      type(field === 'set-password' ? 'set-confirm' : 'reset-confirm', 'abc');
+      (root.querySelector('form button[type=submit]') as HTMLButtonElement).click();
+      await fixture.whenStable();
+
+      expect(root.querySelector(`#${field}-error`)?.textContent).toContain(
+        'auth.passwordRules.tooShort',
+      );
+      expect(document.activeElement?.id).toBe(field);
+      expect(sent).not.toHaveBeenCalled();
+      fixture.destroy();
+      TestBed.resetTestingModule();
+    });
+  }
 });
