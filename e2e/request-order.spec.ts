@@ -99,7 +99,12 @@ const FULL_LOADS: { path: string; session: SessionMode; expected: string[] }[] =
     session: 'active',
     expected: [...BOOT, 'GET /memberships', 'GET /roles', 'GET /teams/tree'],
   },
-  { path: '/roles', session: 'active', expected: [...BOOT, 'GET /roles', 'GET /permissions'] },
+  // #3248: the users-per-role column reads the members list.
+  {
+    path: '/roles',
+    session: 'active',
+    expected: [...BOOT, 'GET /roles', 'GET /permissions', 'GET /memberships'],
+  },
   { path: '/teams', session: 'active', expected: [...BOOT, 'GET /teams/tree'] },
   { path: '/my-access', session: 'active', expected: [...BOOT, 'GET /me/access'] },
   {
@@ -141,7 +146,7 @@ for (const load of FULL_LOADS) {
 /** Lists re-load on every visit; nothing is cached between pages (PERF-14). */
 const NAVIGATION: { to: string; expected: string[] }[] = [
   { to: '/members', expected: ['GET /memberships', 'GET /roles', 'GET /teams/tree'] },
-  { to: '/roles', expected: ['GET /roles', 'GET /permissions'] },
+  { to: '/roles', expected: ['GET /roles', 'GET /permissions', 'GET /memberships'] },
   { to: '/teams', expected: ['GET /teams/tree'] },
   { to: '/my-access', expected: ['GET /me/access'] },
   { to: '/account', expected: ['GET /me/companies', 'GET /me/sessions'] },
