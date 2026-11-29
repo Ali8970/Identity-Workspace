@@ -43,6 +43,22 @@ export function clientError(code: string, message: string): BroochError {
   };
 }
 
+/**
+ * True for a failure that came through the HTTP error interceptor: it has already been shown on
+ * the banner (or turned into a navigation), so a form only has to stop. Anything else is a real
+ * fault and must keep propagating.
+ */
+export function isHandledApiError(error: unknown): error is BroochError {
+  return (
+    !!error &&
+    typeof error === 'object' &&
+    'status' in error &&
+    'code' in error &&
+    'message' in error &&
+    'raw' in error
+  );
+}
+
 export function isValidationError(error: BroochError): boolean {
   return error.code === 'Validation' || !!error.fieldErrors;
 }

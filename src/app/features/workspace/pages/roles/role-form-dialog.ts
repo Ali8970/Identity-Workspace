@@ -243,7 +243,10 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
                       {{ 'roles.form.fixedHint' | translate }}
                     </p>
                   } @else {
-                    <p class="m-0 mb-2 text-[12px] font-semibold text-text-muted" id="role-form-app-label">
+                    <p
+                      class="m-0 mb-2 text-[12px] font-semibold text-text-muted"
+                      id="role-form-app-label"
+                    >
                       {{ 'roles.form.application' | translate }}
                       <span class="text-danger" aria-hidden="true">*</span>
                     </p>
@@ -370,10 +373,7 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
 
                   @if (!isEdit()) {
                     <div class="mb-3 flex flex-col gap-1.5">
-                      <label
-                        class="text-[12px] font-semibold text-text-muted"
-                        for="role-form-code"
-                      >
+                      <label class="text-[12px] font-semibold text-text-muted" for="role-form-code">
                         {{ 'roles.form.code' | translate }}
                         <span class="text-danger" aria-hidden="true">*</span>
                       </label>
@@ -405,7 +405,10 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
                           {{ message | translate: { max: codeMax } }}
                         </p>
                       }
-                      <p class="m-0 text-[12px] leading-normal text-text-muted" id="role-form-code-hint">
+                      <p
+                        class="m-0 text-[12px] leading-normal text-text-muted"
+                        id="role-form-code-hint"
+                      >
                         {{ 'roles.form.codeHint' | translate }}
                       </p>
                     </div>
@@ -514,7 +517,10 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
               }
 
               @case ('review') {
-                <section class="mx-auto w-full max-w-3xl" aria-labelledby="role-form-review-heading">
+                <section
+                  class="mx-auto w-full max-w-3xl"
+                  aria-labelledby="role-form-review-heading"
+                >
                   <h3
                     class="m-0 mb-1 font-[family-name:var(--font-family)] text-[15px] font-bold text-text"
                     id="role-form-review-heading"
@@ -580,7 +586,10 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
                         {{ 'roles.form.permissionsSection' | translate }}
                       </p>
                       <span class="workspace-invite-access__counts">
-                        {{ 'roles.permissionCount' | translate: { count: reviewPermissionKeys().length } }}
+                        {{
+                          'roles.permissionCount'
+                            | translate: { count: reviewPermissionKeys().length }
+                        }}
                       </span>
                     </header>
                     <ul class="workspace-invite-review__list">
@@ -594,7 +603,9 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
                         </li>
                       }
                       @if (reviewPermissionMore() > 0) {
-                        <li class="workspace-invite-review__pill workspace-invite-review__pill--team">
+                        <li
+                          class="workspace-invite-review__pill workspace-invite-review__pill--team"
+                        >
                           {{
                             'roles.form.reviewMorePerms'
                               | translate: { count: reviewPermissionMore() }
@@ -684,6 +695,8 @@ export class RoleFormDialog {
   readonly availableKeys = input<readonly string[] | null>(null);
   readonly loading = input(false);
   readonly saving = input(false);
+  /** Set by the page when the server answered that this role code is already used here. */
+  readonly duplicateCode = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<RoleFormResult>();
@@ -744,6 +757,24 @@ export class RoleFormDialog {
     maxLength(schema.description, DESCRIPTION_MAX);
   });
 
+  /** The refused code is still the one typed — the message goes away once it is changed. */
+  private readonly codeIsDuplicate = computed(() => {
+    const refused = this.duplicateCode();
+    return (
+      refused !== null && refused.trim().toLowerCase() === this.model().code.trim().toLowerCase()
+    );
+  });
+
+  /** A refused code sends the user back to the Details step, to the field, with its message. */
+  private readonly backToDuplicateCode = effect(() => {
+    if (this.duplicateCode() !== null) {
+      untracked(() => {
+        this.step.set('details');
+        this.focusInvalid();
+      });
+    }
+  });
+
   protected readonly errors = computed(() => ({
     applicationKey: this.message(this.roleForm.applicationKey(), {
       required: 'roles.form.applicationRequired',
@@ -756,11 +787,12 @@ export class RoleFormDialog {
       required: 'roles.form.nameArRequired',
       maxLength: 'roles.form.tooLong',
     }),
-    code: this.message(this.roleForm.code(), {
-      required: 'roles.form.codeRequired',
-      maxLength: 'roles.form.tooLong',
-      pattern: 'roles.form.codePattern',
-    }),
+    code:
+      this.message(this.roleForm.code(), {
+        required: 'roles.form.codeRequired',
+        maxLength: 'roles.form.tooLong',
+        pattern: 'roles.form.codePattern',
+      }) ?? (this.codeIsDuplicate() ? 'roles.form.codeTaken' : null),
     description: this.message(this.roleForm.description(), {
       maxLength: 'roles.form.tooLong',
     }),
@@ -999,8 +1031,7 @@ export class RoleFormDialog {
 
   private focusInvalid(): void {
     afterNextRender(
-      () =>
-        this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      () => this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
       { injector: this.injector },
     );
   }

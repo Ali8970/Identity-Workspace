@@ -26,6 +26,7 @@
       "retryIn": "Try again in {{seconds}}s",
 
       "activatedBanner": "Your password is set. Sign in to continue.",
+      "accessChangedBanner": "Your access changed. Sign in again to continue.",
       "titleContinue": "Continue to your app",
       "subtitleContinue": "Sign in to open the Brooch application you requested."
     },
@@ -73,7 +74,7 @@
       "confirm": "Confirm password",
       "passwordPlaceholder": "At least 8 characters",
       "confirmPlaceholder": "Re-enter your password",
-      "passwordHint": "Use at least 8 characters with a mix of letters and numbers.",
+      "passwordHint": "Use 8 to 16 characters, with an upper-case letter, a lower-case letter, a number and a symbol.",
       "passwordRequired": "Password is required.",
       "confirmRequired": "Please confirm your password.",
       "passwordMismatch": "Passwords do not match.",
@@ -116,7 +117,7 @@
       "confirm": "Confirm password",
       "passwordPlaceholder": "At least 8 characters",
       "confirmPlaceholder": "Re-enter your password",
-      "passwordHint": "Use at least 8 characters with a mix of letters and numbers.",
+      "passwordHint": "Use 8 to 16 characters, with an upper-case letter, a lower-case letter, a number and a symbol.",
       "passwordRequired": "New password is required.",
       "confirmRequired": "Please confirm your password.",
       "passwordMismatch": "Passwords do not match.",
@@ -130,6 +131,14 @@
       "requestNew": "Request a new link",
       "codeHint": "This is not a one-time login code — it is the reset code from your email."
     },
+    "passwordRules": {
+      "tooShort": "Use at least 8 characters.",
+      "tooLong": "Use no more than 16 characters.",
+      "upper": "Add an upper-case letter (A–Z).",
+      "lower": "Add a lower-case letter (a–z).",
+      "digit": "Add a number (0–9).",
+      "symbol": "Add a symbol, such as ! # @ or %."
+    },
     "selectCompany": {
       "title": "Select company",
       "subtitle": "Choose the company workspace to continue with.",
@@ -139,7 +148,13 @@
       "ownerBadge": "Owner",
       "subscriptionBadge": "Active subscription",
       "emptyList": "No companies are available for selection. Sign in again or contact your administrator.",
-      "redirecting": "Opening your application…"
+      "redirecting": "Opening your application…",
+      "status": {
+        "Onboarding": "Setting up",
+        "Active": "Active",
+        "Suspended": "Suspended",
+        "Disabled": "Disabled"
+      }
     },
     "denied": {
       "title": "You cannot open this page",
@@ -272,7 +287,8 @@
     "status": {
       "Active": "Active",
       "Suspended": "Suspended",
-      "Removed": "Removed"
+      "Removed": "Removed",
+      "PendingActivation": "Pending activation"
     },
     "search": "Search name or email",
     "otherFilters": "Other filters",
@@ -322,6 +338,7 @@
     "noTeams": "No teams",
     "noAccess": "This member has no roles or teams in any application.",
     "invite": {
+      "alreadyMember": "This person is already a member of this company.",
       "lead": "Three steps: who, what they can access, then confirm.",
       "stepsLabel": "Invite steps",
       "stepWho": "Who",
@@ -487,6 +504,7 @@
       "code": "Role code",
       "codePlaceholder": "e.g. SALES_MANAGER",
       "codeHint": "Letters, numbers, hyphens and underscores. Saved in capitals and can't be changed later.",
+      "codeTaken": "This role code is already used in your company. Choose another one.",
       "codeRequired": "Enter a role code.",
       "codePattern": "Use only letters, numbers, hyphens and underscores — no spaces.",
       "description": "Description",
@@ -756,6 +774,8 @@
     "removeManager": "Remove manager",
     "removeManagerTitle": "Remove team manager",
     "removeManagerBody": "Remove the manager from “{{team}}”? The team will have no manager until a new one is assigned.",
+    "removeManagerBodySelf": "Remove yourself as manager of “{{team}}”? This changes your own access, so you will be signed out and asked to sign in again.",
+    "selfManagerWarning": "This changes your own access. After saving you will be signed out and asked to sign in again.",
     "managerBadge": "Team manager",
     "subteamsEmpty": "This team has no sub-teams yet.",
     "subteamsOrganizationHint": "Sub-teams are created under an application team, not directly under the organization.",
@@ -890,6 +910,8 @@
     "englishName": "Company name (English)",
     "arabicNamePlaceholder": "e.g. Company name in Arabic",
     "englishNamePlaceholder": "e.g. Brooch Trading Co.",
+    "arabicNameRequired": "Enter the company name in Arabic.",
+    "englishNameRequired": "Enter the company name in English.",
     "continue": "Continue",
     "continueToPayment": "Continue to payment",
     "activate": "Activate this plan",
@@ -902,7 +924,9 @@
     "redirecting": "Activating your workspace…",
     "successToast": {
       "title": "Payment successful",
-      "body": "Your workspace is ready. Sign in again to start using it."
+      "body": "Your workspace is ready. Sign in again to start using it.",
+      "readyTitle": "Your workspace is ready",
+      "readyBody": "Your package is active. Sign in again to start using it."
     },
     "noPackages": "No packages are available right now. Contact support or try again later.",
     "package": {
@@ -1199,7 +1223,10 @@
       "included": "Included",
       "select": "Select",
       "selected": "Selected",
-      "currentBadge": "Current package"
+      "currentBadge": "Current package",
+      "lockedTitle": "Your package is still active",
+      "lockedBody": "You are on {{name}} until {{date}}. A different package can’t be chosen while it is active — contact Brooch support to move to another package. You can renew it from the Subscription page when renewal opens.",
+      "lockedRefused": "You already have an active package. Contact Brooch support to move to another package."
     },
     "result": {
       "provisioning": {

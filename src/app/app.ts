@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
-import { OnboardedNotice, PAYMENT_SUCCEEDED_TOAST } from './core/auth/onboarded-notice';
+import { OnboardedNotice, completionToast } from './core/auth/onboarded-notice';
 import { HttpActivityService } from './core/loading/http-activity.service';
 import { LoadingBar } from './shared/ui/loading-bar/loading-bar';
 import { ToastHost } from './shared/ui/toast/toast-host';
@@ -18,7 +18,11 @@ import { ToastService } from './shared/ui/toast/toast.service';
     <router-outlet />
     @if (activity.blocking()) {
       <!-- While a save runs the page stays visible but takes no clicks; the loading bar shows the work. -->
-      <div class="fixed inset-0 z-[190] cursor-progress" aria-hidden="true" data-ui="block-ui"></div>
+      <div
+        class="fixed inset-0 z-[190] cursor-progress"
+        aria-hidden="true"
+        data-ui="block-ui"
+      ></div>
     }
     <app-toast-host />
   `,
@@ -45,9 +49,10 @@ export class App {
       )
       .subscribe((event) => {
         const url = router.parseUrl(event.urlAfterRedirects);
-        const handedOff = event.urlAfterRedirects.startsWith('/login') && url.queryParams['onboarded'] === '1';
+        const handedOff =
+          event.urlAfterRedirects.startsWith('/login') && url.queryParams['onboarded'] === '1';
         if (handedOff || notice.pending()) {
-          toasts.show({ ...PAYMENT_SUCCEEDED_TOAST, onClose: () => notice.clear() });
+          toasts.show({ ...completionToast(notice.kind()), onClose: () => notice.clear() });
         }
       });
   }

@@ -1,4 +1,6 @@
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { BroochError } from '../../../../core/error/error.model';
+import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -231,19 +233,34 @@ interface RoleNotice {
               <table class="w-full border-collapse text-start">
                 <thead class="bg-table-head">
                   <tr>
-                    <th scope="col" class="px-[18px] py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase">
+                    <th
+                      scope="col"
+                      class="px-[18px] py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase"
+                    >
                       {{ 'roles.colName' | translate }}
                     </th>
-                    <th scope="col" class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase">
+                    <th
+                      scope="col"
+                      class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase"
+                    >
                       {{ 'roles.colApplication' | translate }}
                     </th>
-                    <th scope="col" class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase">
+                    <th
+                      scope="col"
+                      class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase"
+                    >
                       {{ 'roles.colType' | translate }}
                     </th>
-                    <th scope="col" class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase">
+                    <th
+                      scope="col"
+                      class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase"
+                    >
                       {{ 'roles.colStatus' | translate }}
                     </th>
-                    <th scope="col" class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase">
+                    <th
+                      scope="col"
+                      class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase"
+                    >
                       {{ 'roles.colPermissions' | translate }}
                     </th>
                     <th
@@ -369,6 +386,7 @@ interface RoleNotice {
         [availableKeys]="formAvailableKeys()"
         [loading]="formLoading()"
         [saving]="saving()"
+        [duplicateCode]="formDuplicateCode()"
         (closed)="closeForm()"
         (submitted)="saveForm($event)"
       />
@@ -391,6 +409,7 @@ interface RoleNotice {
   `,
 })
 export class RolesPage {
+  private readonly globalErrors = inject(GlobalErrorService);
   private readonly rolesService = inject(RolesService);
   private readonly session = inject(SessionStore);
   private readonly applicationLabels = inject(ApplicationLabels);
@@ -524,8 +543,13 @@ export class RolesPage {
         if (!term) {
           return true;
         }
-        return [role.code, role.nameAr, role.nameEn, role.description, this.appLabel(role.applicationKey)]
-          .some((value) => (value ?? '').toLowerCase().includes(term));
+        return [
+          role.code,
+          role.nameAr,
+          role.nameEn,
+          role.description,
+          this.appLabel(role.applicationKey),
+        ].some((value) => (value ?? '').toLowerCase().includes(term));
       })
       .sort(
         (a, b) =>
@@ -629,6 +653,9 @@ export class RolesPage {
     this.closeFormState();
   }
 
+  /** The role code the server refused as already used — shown under the field, not on the banner. */
+  protected readonly formDuplicateCode = signal<string | null>(null);
+
   protected async saveForm(result: RoleFormResult): Promise<void> {
     const mode = this.formMode();
     if (!mode || this.saving() || !this.canManage()) {
@@ -636,6 +663,7 @@ export class RolesPage {
     }
 
     this.saving.set(true);
+    this.formDuplicateCode.set(null);
     let metadataSaved = false;
     try {
       if (mode === 'create') {
@@ -679,9 +707,14 @@ export class RolesPage {
         key: 'roles.notice.updated',
         name: this.language.pick(result.nameAr, result.nameEn),
       });
-    } catch {
+    } catch (error: unknown) {
       if (metadataSaved) {
         this.catalog.reload();
+      }
+      if (mode === 'create' && (error as BroochError | null)?.code === 'Role.CodeAlreadyExists') {
+        // Said under the Role code field instead, where it can be fixed.
+        this.globalErrors.clear();
+        this.formDuplicateCode.set(result.code);
       }
     } finally {
       this.saving.set(false);

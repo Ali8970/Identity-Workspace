@@ -10,6 +10,8 @@ import { CheckoutStore } from './checkout.store';
 export interface CompletionOutcome {
   requiresReauthentication: boolean;
   completionUrl?: string | null;
+  /** From the purchase response: false when nothing was paid (a free or trial package). */
+  requiresPayment?: boolean;
 }
 
 /**
@@ -64,7 +66,7 @@ export class OnboardingCompletion {
 
     // The hand-off below can end in a full page load (`completionUrl`), which carries no flag
     // and wipes anything in memory; the notice is what gets the toast onto that page.
-    this.onboardedNotice.remember();
+    this.onboardedNotice.remember(outcome.requiresPayment === false ? 'free' : 'paid');
 
     // A failed logout must not strand the payer on a success screen — the redirect happens
     // either way, and the stale session is dropped locally regardless.

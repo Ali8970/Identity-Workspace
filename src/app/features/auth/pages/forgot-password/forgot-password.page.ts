@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { isHandledApiError } from '../../../../core/error/error.model';
+import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { RouterLink } from '@angular/router';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -36,7 +38,10 @@ import { PasswordService } from '../../services/password.service';
             <li>{{ 'auth.forgot.stepSignIn' | translate }}</li>
           </ol>
 
-          <a class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50" routerLink="/login">
+          <a
+            class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
+            routerLink="/login"
+          >
             {{ 'auth.forgot.goToLogin' | translate }}
           </a>
         </div>
@@ -87,7 +92,7 @@ import { PasswordService } from '../../services/password.service';
             <button
               class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
               type="submit"
-              [disabled]="busy() || forgotForm().invalid()"
+              [disabled]="busy()"
             >
               <span class="auth-form__submit-inner">
                 @if (busy()) {
@@ -111,6 +116,8 @@ import { PasswordService } from '../../services/password.service';
 })
 export class ForgotPasswordPage {
   private readonly passwordService = inject(PasswordService);
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
 
   protected readonly model = signal({ email: '' });
   protected readonly forgotForm = form(this.model, (schema) => {
@@ -130,6 +137,7 @@ export class ForgotPasswordPage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
+    this.focusFirstInvalid();
     void submit(this.forgotForm, async () => {
       this.busy.set(true);
       try {
@@ -137,6 +145,11 @@ export class ForgotPasswordPage {
         await firstValueFrom(this.passwordService.requestForgotPassword(emailValue));
         this.submittedEmail.set(emailValue);
         this.done.set(true);
+      } catch (error: unknown) {
+        // Already on the banner; only a real fault goes on.
+        if (!isHandledApiError(error)) {
+          throw error;
+        }
       } finally {
         this.busy.set(false);
       }

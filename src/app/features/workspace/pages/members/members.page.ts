@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { BroochError } from '../../../../core/error/error.model';
+import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
@@ -64,7 +66,15 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
             class="btn-primary inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border-0 px-3.5 text-[13px] font-semibold text-on-primary"
             (click)="openInvite()"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="size-4">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+              class="size-4"
+            >
               <path d="M12 5v14M5 12h14" />
             </svg>
             {{ 'members.add' | translate }}
@@ -89,12 +99,19 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
         />
       } @else {
         @if (inviteResult(); as result) {
-          <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[10px] border-[1.468px] border-success bg-success-bg px-4 py-3 text-[13px] text-success-text" role="status">
+          <div
+            class="mb-4 flex flex-wrap items-center gap-3 rounded-[10px] border-[1.468px] border-success bg-success-bg px-4 py-3 text-[13px] text-success-text"
+            role="status"
+          >
             <span class="min-w-0 flex-1">
               {{ inviteResultMessage(result) | translate: { email: result.email } }}
             </span>
             @if (invitedMember(); as invited) {
-              <button type="button" class="inline-flex h-8 cursor-pointer items-center rounded-lg border-[1.468px] border-border-button bg-surface px-3 text-[12px] font-semibold text-text hover:bg-surface-muted" (click)="openDetail(invited)">
+              <button
+                type="button"
+                class="inline-flex h-8 cursor-pointer items-center rounded-lg border-[1.468px] border-border-button bg-surface px-3 text-[12px] font-semibold text-text hover:bg-surface-muted"
+                (click)="openDetail(invited)"
+              >
                 {{ 'members.invite.viewMember' | translate }}
               </button>
             }
@@ -102,7 +119,10 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
         }
 
         @if (resendResult(); as resent) {
-          <div class="mb-4 rounded-[10px] border-[1.468px] border-success bg-success-bg px-4 py-3 text-[13px] text-success-text" role="status">
+          <div
+            class="mb-4 rounded-[10px] border-[1.468px] border-success bg-success-bg px-4 py-3 text-[13px] text-success-text"
+            role="status"
+          >
             {{
               (resent.reusedExistingToken ? 'members.resendReused' : 'members.resendNew')
                 | translate: { email: resent.email }
@@ -114,7 +134,9 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
           class="list-table-panel overflow-hidden rounded-[10px] border-[1.468px] border-border-button bg-surface shadow-[var(--shadow-card)]"
           aria-labelledby="members-list-heading"
         >
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b-[1.468px] border-border-subtle px-[18px] py-3">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b-[1.468px] border-border-subtle px-[18px] py-3"
+          >
             <h2 class="m-0 text-[14px] font-bold text-text" id="members-list-heading">
               {{ 'members.listTitle' | translate }}
             </h2>
@@ -137,18 +159,30 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
             (apply)="applyFilters()"
             (clear)="clearFilters()"
           >
-            <label class="flex min-w-[10rem] flex-col gap-1 text-[12px] font-medium text-text-muted">
+            <label
+              class="flex min-w-[10rem] flex-col gap-1 text-[12px] font-medium text-text-muted"
+            >
               {{ 'members.filterRoleLabel' | translate }}
-              <select class="list-filter-control field-control" [value]="roleDraft()" (change)="roleDraft.set($any($event.target).value)">
+              <select
+                class="list-filter-control field-control"
+                [value]="roleDraft()"
+                (change)="roleDraft.set($any($event.target).value)"
+              >
                 <option value="">{{ 'members.filterAllRoles' | translate }}</option>
                 @for (role of roles(); track role.id) {
                   <option [value]="role.id">{{ language.pick(role.nameAr, role.nameEn) }}</option>
                 }
               </select>
             </label>
-            <label class="flex min-w-[10rem] flex-col gap-1 text-[12px] font-medium text-text-muted">
+            <label
+              class="flex min-w-[10rem] flex-col gap-1 text-[12px] font-medium text-text-muted"
+            >
               {{ 'members.filterStatusLabel' | translate }}
-              <select class="list-filter-control field-control" [value]="statusDraft()" (change)="statusDraft.set($any($event.target).value)">
+              <select
+                class="list-filter-control field-control"
+                [value]="statusDraft()"
+                (change)="statusDraft.set($any($event.target).value)"
+              >
                 <option value="">{{ 'members.filterAllStatuses' | translate }}</option>
                 @for (status of statusOptions; track status) {
                   <option [value]="status">{{ statusLabel(status) | translate }}</option>
@@ -176,10 +210,18 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
               <table class="w-full border-collapse text-start">
                 <thead class="bg-table-head">
                   <tr>
-                    <th scope="col" class="px-[18px] py-3 text-text-muted uppercase">{{ 'members.colName' | translate }}</th>
-                    <th scope="col" class="px-3 py-3 text-text-muted uppercase">{{ 'members.colRoles' | translate }}</th>
-                    <th scope="col" class="px-3 py-3 text-text-muted uppercase">{{ 'members.colStatus' | translate }}</th>
-                    <th scope="col" class="px-[18px] py-3 text-center text-text-muted uppercase">{{ 'members.colActions' | translate }}</th>
+                    <th scope="col" class="px-[18px] py-3 text-text-muted uppercase">
+                      {{ 'members.colName' | translate }}
+                    </th>
+                    <th scope="col" class="px-3 py-3 text-text-muted uppercase">
+                      {{ 'members.colRoles' | translate }}
+                    </th>
+                    <th scope="col" class="px-3 py-3 text-text-muted uppercase">
+                      {{ 'members.colStatus' | translate }}
+                    </th>
+                    <th scope="col" class="px-[18px] py-3 text-center text-text-muted uppercase">
+                      {{ 'members.colActions' | translate }}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -187,37 +229,60 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
                     <tr class="border-t-[1.468px] border-border-subtle hover:bg-surface-muted/60">
                       <td class="px-[18px] py-[15px]">
                         <div class="flex items-center gap-3">
-                          <span class="grid size-9 shrink-0 place-items-center rounded-2xl text-xs font-bold text-on-primary" style="background: var(--primary-gradient)" aria-hidden="true">{{ initials(row) }}</span>
+                          <span
+                            class="grid size-9 shrink-0 place-items-center rounded-2xl text-xs font-bold text-on-primary"
+                            style="background: var(--primary-gradient)"
+                            aria-hidden="true"
+                            >{{ initials(row) }}</span
+                          >
                           <span class="min-w-0">
                             <span class="flex flex-wrap items-center gap-1.5">
-                              <span class="list-table-name text-text">{{ language.pick(row.arabicName, row.englishName) }}</span>
+                              <span class="list-table-name text-text">{{
+                                language.pick(row.arabicName, row.englishName)
+                              }}</span>
                               @if (row.isOwner) {
-                                <span class="rounded-md bg-primary-light px-1.5 py-0.5 text-[11px] font-semibold leading-[16.5px] text-info-text">{{ 'members.owner' | translate }}</span>
+                                <span
+                                  class="rounded-md bg-primary-light px-1.5 py-0.5 text-[11px] font-semibold leading-[16.5px] text-info-text"
+                                  >{{ 'members.owner' | translate }}</span
+                                >
                               }
                               @if (isPending(row)) {
-                                <span class="rounded-md bg-warning-bg px-1.5 py-0.5 text-[11px] font-semibold leading-[16.5px] text-warning-text">{{ 'members.pendingActivation' | translate }}</span>
+                                <span
+                                  class="rounded-md bg-warning-bg px-1.5 py-0.5 text-[11px] font-semibold leading-[16.5px] text-warning-text"
+                                  >{{ 'members.pendingActivation' | translate }}</span
+                                >
                               }
                             </span>
-                            <span class="mt-0.5 block truncate text-[12px] font-normal text-text-muted ltr-text">{{ row.email }}</span>
+                            <span
+                              class="mt-0.5 block truncate text-[12px] font-normal text-text-muted ltr-text"
+                              >{{ row.email }}</span
+                            >
                           </span>
                         </div>
                       </td>
                       <td class="px-3 py-[15px]">
                         <div class="flex flex-wrap gap-1">
                           @if (row.roles.length === 0) {
-                            <span class="text-[12px] font-normal text-text-muted">{{ 'members.noRoles' | translate }}</span>
+                            <span class="text-[12px] font-normal text-text-muted">{{
+                              'members.noRoles' | translate
+                            }}</span>
                           } @else {
                             @for (role of row.roles; track role.roleId) {
-                              <span class="rounded-md border-[1.468px] border-border-button bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-text">{{ language.pick(role.nameAr, role.nameEn) }}</span>
+                              <span
+                                class="rounded-md border-[1.468px] border-border-button bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-text"
+                                >{{ language.pick(role.nameAr, role.nameEn) }}</span
+                              >
                             }
                           }
                         </div>
                       </td>
                       <td class="px-3 py-[15px]">
-                        @if (isKnownStatus(row.tenantMembershipStatus)) {
-                          <span [class]="statusClass(row.tenantMembershipStatus)">{{ statusLabel(row.tenantMembershipStatus) | translate }}</span>
+                        @if (isKnownStatus(displayStatus(row))) {
+                          <span [class]="statusClass(displayStatus(row))">{{
+                            statusLabel(displayStatus(row)) | translate
+                          }}</span>
                         } @else {
-                          <span class="workspace-status-pill">{{ row.tenantMembershipStatus }}</span>
+                          <span class="workspace-status-pill">{{ displayStatus(row) }}</span>
                         }
                       </td>
                       <td class="px-[18px] py-[15px]">
@@ -229,7 +294,13 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
                             [attr.title]="'members.details' | translate"
                             (click)="openDetail(row)"
                           >
-                            <img class="table-row-action-glyph" src="/images/table-actions/eye.svg" width="16" height="16" alt="" />
+                            <img
+                              class="table-row-action-glyph"
+                              src="/images/table-actions/eye.svg"
+                              width="16"
+                              height="16"
+                              alt=""
+                            />
                           </button>
                           @if (canManage()) {
                             @if (isPending(row)) {
@@ -238,33 +309,63 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
                                 class="table-row-action-icon"
                                 [disabled]="resendingId() !== null"
                                 [attr.aria-busy]="resendingId() === row.tenantMembershipId"
-                                [attr.aria-label]="'members.resendFor' | translate: { name: language.pick(row.arabicName, row.englishName) }"
+                                [attr.aria-label]="
+                                  'members.resendFor'
+                                    | translate
+                                      : { name: language.pick(row.arabicName, row.englishName) }
+                                "
                                 [attr.title]="'members.resend' | translate"
                                 (click)="resend(row)"
                               >
-                                <img class="table-row-action-glyph" src="/images/table-actions/mail.svg" width="16" height="16" alt="" />
+                                <img
+                                  class="table-row-action-glyph"
+                                  src="/images/table-actions/mail.svg"
+                                  width="16"
+                                  height="16"
+                                  alt=""
+                                />
                               </button>
                             }
                             @if (isActive(row)) {
                               <button
                                 type="button"
                                 class="table-row-action-icon"
-                                [attr.aria-label]="'members.editRolesFor' | translate: { name: language.pick(row.arabicName, row.englishName) }"
+                                [attr.aria-label]="
+                                  'members.editRolesFor'
+                                    | translate
+                                      : { name: language.pick(row.arabicName, row.englishName) }
+                                "
                                 [attr.title]="'members.editRoles' | translate"
                                 (click)="openEditRoles(row)"
                               >
-                                <img class="table-row-action-glyph table-row-action-glyph--edit" src="/images/table-actions/edit.svg" width="16" height="16" alt="" />
+                                <img
+                                  class="table-row-action-glyph table-row-action-glyph--edit"
+                                  src="/images/table-actions/edit.svg"
+                                  width="16"
+                                  height="16"
+                                  alt=""
+                                />
                               </button>
                             }
-                            @if (!row.isOwner) {
+                            @if (!row.isOwner && !isRemoved(row)) {
                               <button
                                 type="button"
                                 class="table-row-action-icon"
-                                [attr.aria-label]="'members.removeFor' | translate: { name: language.pick(row.arabicName, row.englishName) }"
+                                [attr.aria-label]="
+                                  'members.removeFor'
+                                    | translate
+                                      : { name: language.pick(row.arabicName, row.englishName) }
+                                "
                                 [attr.title]="'members.remove' | translate"
                                 (click)="askRemove(row)"
                               >
-                                <img class="table-row-action-glyph" src="/images/table-actions/trash.svg" width="16" height="16" alt="" />
+                                <img
+                                  class="table-row-action-glyph"
+                                  src="/images/table-actions/trash.svg"
+                                  width="16"
+                                  height="16"
+                                  alt=""
+                                />
                               </button>
                             }
                           }
@@ -343,7 +444,10 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
               </aside>
 
               <div class="mb-3.5 flex flex-col gap-1">
-                <span class="text-[12px] font-semibold text-text-muted" id="edit-member-roles-label">
+                <span
+                  class="text-[12px] font-semibold text-text-muted"
+                  id="edit-member-roles-label"
+                >
                   {{ 'members.roles' | translate }}
                   <span class="text-danger" aria-hidden="true">*</span>
                 </span>
@@ -358,7 +462,11 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
                     <span>{{ 'members.editRolesLoading' | translate }}</span>
                   </div>
                 } @else {
-                  <div class="workspace-app-group-grid" role="group" aria-labelledby="edit-member-roles-label">
+                  <div
+                    class="workspace-app-group-grid"
+                    role="group"
+                    aria-labelledby="edit-member-roles-label"
+                  >
                     @for (group of editRoleGroups(); track group.applicationKey) {
                       <section class="workspace-app-group workspace-app-group--card">
                         <header class="workspace-app-group__head">
@@ -513,45 +621,45 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
               >
                 {{ 'members.detailOverview' | translate }}
               </h3>
-            <dl class="workspace-dl">
-              <div class="workspace-dl__row">
-                <dt class="workspace-dl__label">{{ 'members.colStatus' | translate }}</dt>
-                <dd class="workspace-dl__value">
-                  @if (isKnownStatus(member.tenantMembershipStatus)) {
-                    <span [class]="statusClass(member.tenantMembershipStatus)">
-                      {{ statusLabel(member.tenantMembershipStatus) | translate }}
-                    </span>
-                  } @else {
-                    <span class="workspace-status-pill">{{ member.tenantMembershipStatus }}</span>
-                  }
-                </dd>
-              </div>
-              <div class="workspace-dl__row">
-                <dt class="workspace-dl__label">{{ 'members.jobTitle' | translate }}</dt>
-                <dd class="workspace-dl__value">
-                  {{ member.jobTitle || ('members.noJobTitle' | translate) }}
-                </dd>
-              </div>
-              <div class="workspace-dl__row">
-                <dt class="workspace-dl__label">{{ 'members.activation' | translate }}</dt>
-                <dd class="workspace-dl__value">
-                  {{
-                    (isPending(member) ? 'members.pendingActivation' : 'members.activated')
-                      | translate
-                  }}
-                </dd>
-              </div>
-              @if (member.isOwner) {
+              <dl class="workspace-dl">
                 <div class="workspace-dl__row">
-                  <dt class="workspace-dl__label">{{ 'members.owner' | translate }}</dt>
+                  <dt class="workspace-dl__label">{{ 'members.colStatus' | translate }}</dt>
                   <dd class="workspace-dl__value">
-                    <span class="workspace-status-pill workspace-status-pill--active">{{
-                      'members.owner' | translate
-                    }}</span>
+                    @if (isKnownStatus(displayStatus(member))) {
+                      <span [class]="statusClass(displayStatus(member))">
+                        {{ statusLabel(displayStatus(member)) | translate }}
+                      </span>
+                    } @else {
+                      <span class="workspace-status-pill">{{ displayStatus(member) }}</span>
+                    }
                   </dd>
                 </div>
-              }
-            </dl>
+                <div class="workspace-dl__row">
+                  <dt class="workspace-dl__label">{{ 'members.jobTitle' | translate }}</dt>
+                  <dd class="workspace-dl__value">
+                    {{ member.jobTitle || ('members.noJobTitle' | translate) }}
+                  </dd>
+                </div>
+                <div class="workspace-dl__row">
+                  <dt class="workspace-dl__label">{{ 'members.activation' | translate }}</dt>
+                  <dd class="workspace-dl__value">
+                    {{
+                      (isPending(member) ? 'members.pendingActivation' : 'members.activated')
+                        | translate
+                    }}
+                  </dd>
+                </div>
+                @if (member.isOwner) {
+                  <div class="workspace-dl__row">
+                    <dt class="workspace-dl__label">{{ 'members.owner' | translate }}</dt>
+                    <dd class="workspace-dl__value">
+                      <span class="workspace-status-pill workspace-status-pill--active">{{
+                        'members.owner' | translate
+                      }}</span>
+                    </dd>
+                  </div>
+                }
+              </dl>
             </section>
 
             <section class="mb-5" aria-labelledby="member-access-heading">
@@ -562,60 +670,68 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
                 {{ 'members.detailAccess' | translate }}
               </h3>
 
-            @if (detailTeamsLoading()) {
-              <div
-                class="workspace-loading workspace-loading--compact"
-                role="status"
-                aria-live="polite"
-              >
-                <span class="workspace-loading__spinner" aria-hidden="true"></span>
-                <span>{{ 'members.detailLoading' | translate }}</span>
-              </div>
-            } @else {
-              @for (group of detailAccess(); track group.applicationKey) {
-                <section class="workspace-app-group workspace-app-group--card">
-                  <header class="workspace-app-group__head">
-                    <h3 class="workspace-app-group__title">{{ group.label }}</h3>
-                  </header>
+              @if (detailTeamsLoading()) {
+                <div
+                  class="workspace-loading workspace-loading--compact"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span class="workspace-loading__spinner" aria-hidden="true"></span>
+                  <span>{{ 'members.detailLoading' | translate }}</span>
+                </div>
+              } @else {
+                @for (group of detailAccess(); track group.applicationKey) {
+                  <section class="workspace-app-group workspace-app-group--card">
+                    <header class="workspace-app-group__head">
+                      <h3 class="workspace-app-group__title">{{ group.label }}</h3>
+                    </header>
 
-                  <p class="workspace-field-hint">{{ 'members.roles' | translate }}</p>
-                  <div class="workspace-role-list">
-                    @for (role of group.roles; track role.id) {
-                      <span class="workspace-role-pill">
-                        {{ language.pick(role.nameAr, role.nameEn) }}
-                      </span>
-                    } @empty {
-                      <span class="workspace-role-pill workspace-role-pill--empty">
-                        {{ 'members.noRoles' | translate }}
-                      </span>
-                    }
-                  </div>
+                    <p class="workspace-field-hint">{{ 'members.roles' | translate }}</p>
+                    <div class="workspace-role-list">
+                      @for (role of group.roles; track role.id) {
+                        <span class="workspace-role-pill">
+                          {{ language.pick(role.nameAr, role.nameEn) }}
+                        </span>
+                      } @empty {
+                        <span class="workspace-role-pill workspace-role-pill--empty">
+                          {{ 'members.noRoles' | translate }}
+                        </span>
+                      }
+                    </div>
 
-                  <p class="workspace-field-hint">{{ 'members.teams' | translate }}</p>
-                  <div class="workspace-role-list">
-                    @for (team of group.teams; track team.id) {
-                      <span class="workspace-role-pill">{{ team.name }}</span>
-                    } @empty {
-                      <span class="workspace-role-pill workspace-role-pill--empty">
-                        {{ 'members.noTeams' | translate }}
-                      </span>
-                    }
-                  </div>
-                </section>
-              } @empty {
-                <p class="workspace-dialog__empty" role="status">
-                  {{ 'members.noAccess' | translate }}
-                </p>
+                    <p class="workspace-field-hint">{{ 'members.teams' | translate }}</p>
+                    <div class="workspace-role-list">
+                      @for (team of group.teams; track team.id) {
+                        <span class="workspace-role-pill">{{ team.name }}</span>
+                      } @empty {
+                        <span class="workspace-role-pill workspace-role-pill--empty">
+                          {{ 'members.noTeams' | translate }}
+                        </span>
+                      }
+                    </div>
+                  </section>
+                } @empty {
+                  <p class="workspace-dialog__empty" role="status">
+                    {{ 'members.noAccess' | translate }}
+                  </p>
+                }
               }
-            }
             </section>
 
             <div class="workspace-form__actions workspace-dialog__actions">
-              <button type="button" class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border-[1.468px] border-border-button bg-surface px-3.5 text-[13px] font-semibold text-text hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50" (click)="closeDetail()">
+              <button
+                type="button"
+                class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border-[1.468px] border-border-button bg-surface px-3.5 text-[13px] font-semibold text-text hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                (click)="closeDetail()"
+              >
                 {{ 'common.close' | translate }}
               </button>
-              @if (canManage() && !member.isOwner) {
-                <button type="button" class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border-0 bg-danger px-3.5 text-[13px] font-semibold text-on-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" (click)="askRemove(member)">
+              @if (canManage() && !member.isOwner && !isRemoved(member)) {
+                <button
+                  type="button"
+                  class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border-0 bg-danger px-3.5 text-[13px] font-semibold text-on-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  (click)="askRemove(member)"
+                >
                   {{ 'members.remove' | translate }}
                 </button>
               }
@@ -631,6 +747,7 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
         [grantScope]="grantScope()"
         [grantScopeLoading]="grantScopeLoading()"
         [saving]="busy()"
+        [duplicateEmail]="inviteDuplicate()"
         (closed)="closeInvite()"
         (submitted)="onInvite($event)"
       />
@@ -653,6 +770,7 @@ const EMPTY_LOOKUPS: { roles: RoleListItem[]; teams: TeamNode[] } = { roles: [],
   `,
 })
 export class MembersPage {
+  private readonly globalErrors = inject(GlobalErrorService);
   private readonly membersService = inject(MembersService);
   private readonly session = inject(SessionStore);
   private readonly applicationLabels = inject(ApplicationLabels);
@@ -710,14 +828,15 @@ export class MembersPage {
 
   protected readonly busy = signal(false);
   protected readonly inviteOpen = signal(false);
+  /** The email the server refused as already a member — shown under the field, not on the banner. */
+  protected readonly inviteDuplicate = signal<string | null>(null);
   protected readonly inviteResult = signal<AddMemberResult | null>(null);
   protected readonly grantScope = signal<RoleGrantScope | null>(null);
   protected readonly grantScopeLoading = signal(false);
   protected readonly invitedMember = computed(() => {
     const result = this.inviteResult();
     return result
-      ? (this.members().find((row) => row.tenantMembershipId === result.tenantMembershipId) ??
-          null)
+      ? (this.members().find((row) => row.tenantMembershipId === result.tenantMembershipId) ?? null)
       : null;
   });
 
@@ -731,7 +850,7 @@ export class MembersPage {
   protected readonly memberStats = computed((): ListStatCard[] => {
     this.language.current();
     const rows = this.members();
-    const active = rows.filter((row) => row.tenantMembershipStatus === 'Active').length;
+    const active = rows.filter((row) => this.isActive(row) && !this.isPending(row)).length;
     const suspended = rows.filter((row) => row.tenantMembershipStatus === 'Suspended').length;
     const pending = rows.filter((row) => this.isPending(row)).length;
     return [
@@ -767,7 +886,12 @@ export class MembersPage {
     const term = this.search().trim().toLowerCase();
     const role = this.roleFilter();
 
+    const onlyActivated = this.statusFilter() === 'Active';
+
     return this.members().filter((row) => {
+      if (onlyActivated && this.isPending(row)) {
+        return false;
+      }
       if (role && !row.roles.some((entry) => entry.roleId === role)) {
         return false;
       }
@@ -903,8 +1027,21 @@ export class MembersPage {
     this.statusFilter.set('');
   }
 
+  /** Invited, not activated yet, and still in the company — a removed invitee is not waiting. */
   protected isPending(row: MemberListItem): boolean {
-    return this.membersService.activationOf(row) === 'pending';
+    return this.membersService.activationOf(row) === 'pending' && !this.isRemoved(row);
+  }
+
+  protected isRemoved(row: MemberListItem): boolean {
+    return row.tenantMembershipStatus === 'Removed';
+  }
+
+  /**
+   * The status a person actually has. The server keeps an invitee's membership "Active" before
+   * they set a password; the page shows "Pending activation" until they do.
+   */
+  protected displayStatus(row: MemberListItem): string {
+    return this.isPending(row) ? 'PendingActivation' : row.tenantMembershipStatus;
   }
 
   protected isActive(row: MemberListItem): boolean {
@@ -1004,8 +1141,8 @@ export class MembersPage {
       return;
     }
     this.inviteOpen.set(false);
+    this.inviteDuplicate.set(null);
   }
-
 
   protected setEditRoleIds(roleIds: string[]): void {
     this.editModel.set({ roleIds });
@@ -1023,9 +1160,7 @@ export class MembersPage {
     });
     this.memberRolesLoading.set(true);
     try {
-      const dto = await firstValueFrom(
-        this.membersService.memberRoles(member.tenantMembershipId),
-      );
+      const dto = await firstValueFrom(this.membersService.memberRoles(member.tenantMembershipId));
       this.memberRoles.set(dto);
       this.setEditRoleIds(dto.roles.map((role) => role.id));
     } catch {
@@ -1061,9 +1196,7 @@ export class MembersPage {
     }
     const current = this.editModel().roleIds;
     this.setEditRoleIds(
-      current.includes(role.id)
-        ? current.filter((id) => id !== role.id)
-        : [...current, role.id],
+      current.includes(role.id) ? current.filter((id) => id !== role.id) : [...current, role.id],
     );
   }
 
@@ -1105,7 +1238,7 @@ export class MembersPage {
 
   protected isKnownStatus(status: string): boolean {
     const normalized = status.replace(/\s+/g, '');
-    return ['Active', 'Suspended', 'Removed'].includes(normalized);
+    return ['Active', 'Suspended', 'Removed', 'PendingActivation'].includes(normalized);
   }
 
   protected statusClass(status: string): string {
@@ -1137,6 +1270,7 @@ export class MembersPage {
     }
     this.busy.set(true);
     this.inviteResult.set(null);
+    this.inviteDuplicate.set(null);
     try {
       const result = await firstValueFrom(
         this.membersService.inviteMember(value, this.inviteCatalog()),
@@ -1147,8 +1281,13 @@ export class MembersPage {
       // typed values intact, so nobody has to re-enter the form to retry.
       this.inviteOpen.set(false);
       this.directory.reload();
-    } catch {
+    } catch (error: unknown) {
       this.busy.set(false);
+      if ((error as BroochError | null)?.code === 'Membership.DuplicateForTenant') {
+        // Said under the Email field instead, where it can be fixed.
+        this.globalErrors.clear();
+        this.inviteDuplicate.set(value.email);
+      }
     }
   }
 }

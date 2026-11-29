@@ -3,14 +3,19 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SessionStore } from '../../../../core/auth/session.store';
-import { failureStatus } from '../../../../core/error/error.model';
+import { clientError, failureStatus } from '../../../../core/error/error.model';
+import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { PERMISSIONS } from '../../../../constants/app.constants';
-import { AvailablePackageView } from '../../../../models/subscription.model';
+import {
+  AvailablePackageView,
+  CurrentSubscriptionView,
+} from '../../../../models/subscription.model';
 import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
 import { ErrorPanel } from '../../../../shared/ui/error-panel/error-panel';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
+import { formatDay } from '../../../../shared/utils/format-date-time';
 import { formatMoney } from '../../../../shared/utils/format-money';
 import { sortPackagesByDisplayOrder } from '../../../../shared/utils/package-display-order';
 import { valueOr } from '../../../../shared/utils/resource-value';
@@ -24,6 +29,10 @@ import { SubscriptionPackagesSkeleton } from './subscription-packages.skeleton';
  * Choosing a package from the workspace — the way out of a free trial, or back in after a term
  * ran out. Which packages can be picked is the server's verdict (`isAvailable`), and whether
  * the next step is free or paid is decided by the purchase response, not by the catalogue.
+ *
+ * While a paid (or free, non-trial) term is still running the server accepts no other package —
+ * only renewing that term, which lives on the Subscription page — so the page says so instead of
+ * offering choices that can only be refused.
  */
 @Component({
   selector: 'app-subscription-packages-page',
@@ -66,6 +75,13 @@ import { SubscriptionPackagesSkeleton } from './subscription-packages.skeleton';
         />
       } @else if (showSkeleton()) {
         <app-subscription-packages-skeleton [label]="'subscription.packages.loading' | translate" />
+      } @else if (lockedDetail(); as detail) {
+        <app-empty-state
+          [title]="'subscription.packages.lockedTitle' | translate"
+          [detail]="detail"
+          [actionLabel]="'subscription.backToSubscription' | translate"
+          (action)="backToSubscription()"
+        />
       } @else if (loadFailed()) {
         <app-error-panel
           [title]="
@@ -152,6 +168,7 @@ export class SubscriptionPackagesPage {
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
+  private readonly globalErrors = inject(GlobalErrorService);
   private readonly plans = viewChild<ElementRef<HTMLElement>>('plans');
   private readonly decision = viewChild<ElementRef<HTMLElement>>('decision');
 
@@ -168,9 +185,34 @@ export class SubscriptionPackagesPage {
     defaultValue: [] as AvailablePackageView[],
   });
 
+  /** The live term: a running non-trial term means no other package can be bought. */
+  protected readonly current = rxResource<CurrentSubscriptionView | null, string | undefined>({
+    params: () => (this.canManage() ? this.session.currentTenant()?.tenantMembershipId : undefined),
+    stream: () => this.subscriptions.loadCurrent(),
+    defaultValue: null as CurrentSubscriptionView | null,
+  });
+
+  /**
+   * Set while a paid or free term is running (a free trial can always move to a package). A
+   * failed read of the term never blocks the page: the server still has the last word.
+   */
+  protected readonly lockedDetail = computed(() => {
+    const term = valueOr(this.current, null)?.subscription ?? null;
+    if (term === null || term.type === 'FreeTrial' || !term.allowsAccess) {
+      return null;
+    }
+    const language = this.language.current();
+    return this.translate.instant('subscription.packages.lockedBody', {
+      name: this.language.pick(term.package.nameAr, term.package.nameEn),
+      date: formatDay(term.endsAt, language),
+    }) as string;
+  });
+
   /** `displayOrder` from the catalogue. A shared number keeps the order the API sent. */
   protected readonly list = computed(() => sortPackagesByDisplayOrder(valueOr(this.packages, [])));
-  protected readonly showSkeleton = skeletonState(() => this.packages.isLoading());
+  protected readonly showSkeleton = skeletonState(
+    () => this.packages.isLoading() || this.current.isLoading(),
+  );
   protected readonly loadFailed = computed(() => this.packages.status() === 'error');
   protected readonly loadDenied = computed(() => failureStatus(this.packages.error()) === 403);
 
@@ -273,7 +315,24 @@ export class SubscriptionPackagesPage {
     this.starting.set(false);
     if (outcome.code === 'SubscriptionOperation.AlreadyPending') {
       void this.router.navigate(['/subscription']);
+      return;
     }
+    if (outcome.code === 'SubscriptionApplication.TenantAlreadyHasActiveSubscription') {
+      // The server's own text is technical; say it plainly and re-read the term so the page
+      // switches to the explanation, which stays after the banner is gone.
+      this.globalErrors.show(
+        clientError(
+          outcome.code,
+          this.translate.instant('subscription.packages.lockedRefused') as string,
+        ),
+      );
+      this.selectedId.set(null);
+      this.current.reload();
+    }
+  }
+
+  protected backToSubscription(): void {
+    void this.router.navigate(['/subscription']);
   }
 
   private focusPackage(packageId: string): void {

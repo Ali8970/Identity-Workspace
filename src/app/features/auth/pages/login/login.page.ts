@@ -1,4 +1,13 @@
-import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
@@ -6,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthFlowStore } from '../../../../core/auth/auth-flow.store';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { SsoHandshakeService } from '../../../../core/auth/sso-handshake.service';
-import { isNavigableRedirect } from '../../../../core/error/error.model';
+import { isNavigableRedirect, isHandledApiError } from '../../../../core/error/error.model';
 import { GlobalErrorService } from '../../../../core/error/global-error.service';
 import { redirectAwayIfAuthenticated } from '../../../../core/guards/auth.guards';
 import { AuthLayout } from '../../../../shared/ui/auth-layout/auth-layout';
@@ -74,6 +83,7 @@ import { LoginService } from '../../services/login.service';
               id="login-email"
               class="auth-field__input"
               [class.auth-field__input--invalid]="emailInvalid()"
+              [attr.aria-describedby]="emailInvalid() ? 'login-email-error' : null"
               type="email"
               autocomplete="username"
               inputmode="email"
@@ -150,7 +160,7 @@ import { LoginService } from '../../services/login.service';
           <button
             class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
             type="submit"
-            [disabled]="busy() || loginForm().invalid() || globalErrors.retryAfter() > 0"
+            [disabled]="busy() || globalErrors.retryAfter() > 0"
           >
             <span class="auth-form__submit-inner">
               @if (busy()) {
@@ -185,6 +195,8 @@ export class LoginPage {
   private readonly router = inject(Router);
   /** Injected directly rather than reached through LoginService. */
   protected readonly flow = inject(AuthFlowStore);
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly initialQuery = this.loginService.readQueryState();
   private readonly passwordField = viewChild<ElementRef<HTMLInputElement>>('passwordField');
 
@@ -202,6 +214,8 @@ export class LoginPage {
   protected readonly selectionRestartRequired = signal(false);
   /** Arrived from a finished set-password — sign-in is the next step. */
   protected readonly justActivated = signal(false);
+  /** Arrived after the user's own access changed and the server ended the session. */
+  protected readonly accessChanged = signal(false);
   protected readonly redirecting = signal(false);
   protected readonly showPassword = signal(false);
   protected readonly submitted = signal(false);
@@ -232,6 +246,13 @@ export class LoginPage {
         messageKey: 'auth.login.activatedBanner',
       };
     }
+    if (this.accessChanged()) {
+      return {
+        kind: 'restart' as const,
+        toneClass: 'auth-status--warning',
+        messageKey: 'auth.login.accessChangedBanner',
+      };
+    }
     if (this.selectionRestartRequired()) {
       return {
         kind: 'restart' as const,
@@ -257,6 +278,7 @@ export class LoginPage {
     this.returnUrl.set(query.returnUrl);
     this.selectionRestartRequired.set(query.selectionRestartRequired);
     this.justActivated.set(query.justActivated);
+    this.accessChanged.set(query.accessChanged);
     if (query.email) {
       afterNextRender(() => {
         this.passwordField()?.nativeElement.focus();
@@ -273,14 +295,12 @@ export class LoginPage {
     // Always probe: login() may have left stage=Active with no /me payload.
     if (event.persisted || this.session.isAuthenticated()) {
       this.redirecting.set(true);
-      void firstValueFrom(redirectAwayIfAuthenticated(this.session, this.router)).then(
-        (left) => {
-          if (!left) {
-            this.redirecting.set(false);
-            this.busy.set(false);
-          }
-        },
-      );
+      void firstValueFrom(redirectAwayIfAuthenticated(this.session, this.router)).then((left) => {
+        if (!left) {
+          this.redirecting.set(false);
+          this.busy.set(false);
+        }
+      });
       return;
     }
     this.redirecting.set(false);
@@ -290,6 +310,7 @@ export class LoginPage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
+    this.focusFirstInvalid();
     void submit(this.loginForm, async () => {
       this.busy.set(true);
       this.globalErrors.clear();
@@ -316,6 +337,11 @@ export class LoginPage {
         await (target
           ? this.router.navigateByUrl(target, { replaceUrl: true })
           : this.router.navigate(['/'], { replaceUrl: true }));
+      } catch (error: unknown) {
+        // Already on the banner; only a real fault goes on.
+        if (!isHandledApiError(error)) {
+          throw error;
+        }
       } finally {
         this.busy.set(false);
       }

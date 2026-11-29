@@ -1,7 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { isHandledApiError } from '../../../../core/error/error.model';
+import { injectFocusFirstInvalid } from '../../../../shared/utils/focus-first-invalid';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormField, form, required, submit } from '@angular/forms/signals';
+import { FormField, form, required, submit, validate } from '@angular/forms/signals';
+import { passwordMessageKey, passwordRuleError } from '../../utils/password-policy';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom, map } from 'rxjs';
 import { AuthLayout } from '../../../../shared/ui/auth-layout/auth-layout';
@@ -30,11 +33,16 @@ import { PasswordService } from '../../services/password.service';
           </h1>
           <p class="auth-success__message">{{ 'auth.reset.invalidLink' | translate }}</p>
 
-          <a class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50" routerLink="/forgot-password">
+          <a
+            class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
+            routerLink="/forgot-password"
+          >
             {{ 'auth.reset.requestNew' | translate }}
           </a>
           <p class="auth-form__register">
-            <a class="auth-form__link" routerLink="/login">{{ 'common.backToLogin' | translate }}</a>
+            <a class="auth-form__link" routerLink="/login">{{
+              'common.backToLogin' | translate
+            }}</a>
           </p>
         </div>
       } @else if (done()) {
@@ -51,7 +59,10 @@ import { PasswordService } from '../../services/password.service';
           </h1>
           <p class="auth-success__message">{{ 'auth.reset.success' | translate }}</p>
 
-          <a class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50" routerLink="/login">
+          <a
+            class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
+            routerLink="/login"
+          >
             {{ 'auth.reset.goToLogin' | translate }}
           </a>
         </div>
@@ -94,7 +105,8 @@ import { PasswordService } from '../../services/password.service';
                 class="auth-field__toggle"
                 (click)="togglePasswordVisibility('password')"
                 [attr.aria-label]="
-                  (showPassword() ? 'auth.login.hidePassword' : 'auth.login.showPassword') | translate
+                  (showPassword() ? 'auth.login.hidePassword' : 'auth.login.showPassword')
+                    | translate
                 "
                 [attr.aria-pressed]="showPassword()"
               >
@@ -115,7 +127,7 @@ import { PasswordService } from '../../services/password.service';
             </div>
             @if (passwordInvalid()) {
               <p class="auth-field__error" id="reset-password-error">
-                {{ 'auth.reset.passwordRequired' | translate }}
+                {{ passwordMessage() | translate }}
               </p>
             }
           </div>
@@ -183,7 +195,7 @@ import { PasswordService } from '../../services/password.service';
             <button
               class="btn-primary auth-form__submit inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-4 text-[13px] font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
               type="submit"
-              [disabled]="busy() || resetForm().invalid()"
+              [disabled]="busy()"
             >
               <span class="auth-form__submit-inner">
                 @if (busy()) {
@@ -207,6 +219,8 @@ import { PasswordService } from '../../services/password.service';
 export class ResetPasswordPage {
   private readonly passwordService = inject(PasswordService);
   private readonly route = inject(ActivatedRoute);
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
 
   private readonly userId = signal('');
   private readonly token = signal('');
@@ -214,6 +228,8 @@ export class ResetPasswordPage {
   protected readonly model = signal({ newPassword: '', confirmPassword: '' });
   protected readonly resetForm = form(this.model, (schema) => {
     required(schema.newPassword);
+    // The server's rules, checked here so they are explained under the field before sending.
+    validate(schema.newPassword, ({ value }) => passwordRuleError(value()));
     required(schema.confirmPassword);
   });
 
@@ -228,6 +244,10 @@ export class ResetPasswordPage {
   protected readonly passwordInvalid = computed(
     () => this.submitted() && this.resetForm.newPassword().invalid(),
   );
+  /** The broken rule, or "required" when the field is empty. */
+  protected readonly passwordMessage = computed(() =>
+    passwordMessageKey(this.resetForm.newPassword().errors(), 'auth.reset.passwordRequired'),
+  );
   protected readonly confirmInvalid = computed(
     () => this.submitted() && this.resetForm.confirmPassword().invalid(),
   );
@@ -236,7 +256,11 @@ export class ResetPasswordPage {
       return false;
     }
     const value = this.model();
-    return value.newPassword !== '' && value.confirmPassword !== '' && value.newPassword !== value.confirmPassword;
+    return (
+      value.newPassword !== '' &&
+      value.confirmPassword !== '' &&
+      value.newPassword !== value.confirmPassword
+    );
   });
 
   private readonly query = toSignal(
@@ -285,6 +309,7 @@ export class ResetPasswordPage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
+    this.focusFirstInvalid();
     void submit(this.resetForm, async () => {
       this.busy.set(true);
       try {
@@ -296,6 +321,11 @@ export class ResetPasswordPage {
           this.passwordService.completeReset(this.userId(), this.token(), value),
         );
         this.done.set(true);
+      } catch (error: unknown) {
+        // Already on the banner; only a real fault goes on.
+        if (!isHandledApiError(error)) {
+          throw error;
+        }
       } finally {
         this.busy.set(false);
       }
