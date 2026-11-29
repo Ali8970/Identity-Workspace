@@ -252,10 +252,10 @@ interface RegisterOutcome {
   },
 })
 export class RegisterPage {
-  /** After a submit, the cursor goes to the first field with a message. */
-  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly registerService = inject(RegisterService);
   private readonly language = inject(LanguageService);
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
 
   protected readonly model = signal({
     arabicCompanyName: '',

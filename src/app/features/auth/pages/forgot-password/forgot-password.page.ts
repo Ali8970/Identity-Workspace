@@ -115,9 +115,9 @@ import { PasswordService } from '../../services/password.service';
   `,
 })
 export class ForgotPasswordPage {
+  private readonly passwordService = inject(PasswordService);
   /** After a submit, the cursor goes to the first field with a message. */
   private readonly focusFirstInvalid = injectFocusFirstInvalid();
-  private readonly passwordService = inject(PasswordService);
 
   protected readonly model = signal({ email: '' });
   protected readonly forgotForm = form(this.model, (schema) => {

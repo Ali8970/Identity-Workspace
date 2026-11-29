@@ -129,13 +129,13 @@ export class SelectCompanyPage {
   private readonly sso = inject(SsoHandshakeService);
   private readonly router = inject(Router);
   protected readonly language = inject(LanguageService);
+  /** Injected directly rather than reached through SelectCompanyService. */
+  protected readonly flow = inject(AuthFlowStore);
 
   /** The company's status in the page language; a status the app does not know yet shows as sent. */
   protected statusLabel(status: string): string {
     return this.language.labelOr(`auth.selectCompany.status.${status}`, status);
   }
-  /** Injected directly rather than reached through SelectCompanyService. */
-  protected readonly flow = inject(AuthFlowStore);
 
   /**
    * Login-response list, falling back to GET /me/companies after a reload. Both are

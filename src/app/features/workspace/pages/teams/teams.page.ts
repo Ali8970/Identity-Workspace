@@ -686,6 +686,10 @@ export class TeamsPage {
   private readonly teamsService = inject(TeamsService);
   private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
+  private readonly applicationLabels = inject(ApplicationLabels);
+  protected readonly language = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
+  private readonly injector = inject(Injector);
 
   /** The signed-in user's membership in this company. */
   private readonly myMembershipId = computed(
@@ -701,10 +705,6 @@ export class TeamsPage {
     const choice = this.managerChoice();
     return team !== null && this.changeInvolvesMe(team, choice === '' ? null : choice);
   });
-  private readonly applicationLabels = inject(ApplicationLabels);
-  protected readonly language = inject(LanguageService);
-  private readonly translate = inject(TranslateService);
-  private readonly injector = inject(Injector);
 
   protected readonly maxDepth = MAX_TEAM_DEPTH;
   protected readonly viewMode = signal<'chart' | 'list'>('list');

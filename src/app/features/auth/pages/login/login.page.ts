@@ -188,8 +188,6 @@ import { LoginService } from '../../services/login.service';
   `,
 })
 export class LoginPage {
-  /** After a submit, the cursor goes to the first field with a message. */
-  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly loginService = inject(LoginService);
   protected readonly globalErrors = inject(GlobalErrorService);
   private readonly sso = inject(SsoHandshakeService);
@@ -197,6 +195,8 @@ export class LoginPage {
   private readonly router = inject(Router);
   /** Injected directly rather than reached through LoginService. */
   protected readonly flow = inject(AuthFlowStore);
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly initialQuery = this.loginService.readQueryState();
   private readonly passwordField = viewChild<ElementRef<HTMLInputElement>>('passwordField');
 

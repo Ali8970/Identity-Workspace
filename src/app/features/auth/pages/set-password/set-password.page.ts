@@ -226,11 +226,11 @@ import { PasswordService } from '../../services/password.service';
   `,
 })
 export class SetPasswordPage {
-  /** After a submit, the cursor goes to the first field with a message. */
-  private readonly focusFirstInvalid = injectFocusFirstInvalid();
   private readonly passwordService = inject(PasswordService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  /** After a submit, the cursor goes to the first field with a message. */
+  private readonly focusFirstInvalid = injectFocusFirstInvalid();
 
   private readonly userId = signal('');
   private readonly code = signal('');
