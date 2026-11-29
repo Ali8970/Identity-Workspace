@@ -394,7 +394,8 @@ function sameKeys(left: readonly string[], right: readonly string[]): boolean {
                             : 'role-form-code-hint'
                         "
                         [formField]="roleForm.code"
-                        (input)="onCodeInput($event)"
+                        (input)="onCodeInput()"
+                        (focus)="onCodeFocus($event)"
                       />
                       @if (errors().code; as message) {
                         <p
@@ -899,9 +900,19 @@ export class RoleFormDialog {
     this.roleForm.applicationKey().markAsTouched();
   }
 
-  protected onCodeInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value.trim();
-    this.codeEdited.set(value !== '');
+  /**
+   * Any typing makes the code the user's own (#3214): clearing it no longer brings the suggestion
+   * back, which used to rewrite it under the caret so the typed text was appended to it.
+   */
+  protected onCodeInput(): void {
+    this.codeEdited.set(true);
+  }
+
+  /** While the code is still the suggestion, focusing it selects it so typing replaces it. */
+  protected onCodeFocus(event: FocusEvent): void {
+    if (!this.codeEdited()) {
+      (event.target as HTMLInputElement).select();
+    }
   }
 
   protected setPermissionKeys(keys: readonly string[]): void {

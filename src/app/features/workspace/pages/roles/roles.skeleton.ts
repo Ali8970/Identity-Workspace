@@ -31,6 +31,7 @@ import { Skeleton, SkeletonHost, times } from '../../../../shared/ui/skeleton/sk
             <app-skeleton variant="pill" width="5rem" />
             <app-skeleton variant="pill" width="4rem" />
             <app-skeleton variant="text" width="2rem" />
+            <app-skeleton variant="text" width="2rem" />
             <app-skeleton variant="icon" />
           </div>
         }

@@ -88,6 +88,17 @@ export class RolesService {
     );
   }
 
+  /** How many members hold each role (#3248), from the members list (each member lists its roles). */
+  countMembersByRole(members: readonly MemberListItem[]): ReadonlyMap<string, number> {
+    const counts = new Map<string, number>();
+    for (const member of members) {
+      for (const roleId of new Set(member.roles.map((role) => role.roleId))) {
+        counts.set(roleId, (counts.get(roleId) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }
+
   offeredKeys(catalog: PermissionCatalogItem[], applicationKey: string): Set<string> {
     return new Set(
       catalog

@@ -607,6 +607,7 @@
     "colType": "Type",
     "colStatus": "Status",
     "colPermissions": "Permissions",
+    "colUsers": "Users",
     "colActions": "Actions"
   },
   "permissions": {

@@ -265,6 +265,12 @@ interface RoleNotice {
                     </th>
                     <th
                       scope="col"
+                      class="px-3 py-3 text-[11px] font-bold tracking-wide text-text-muted uppercase"
+                    >
+                      {{ 'roles.colUsers' | translate }}
+                    </th>
+                    <th
+                      scope="col"
                       class="px-[18px] py-3 text-center text-[11px] font-bold tracking-wide text-text-muted uppercase"
                     >
                       {{ 'roles.colActions' | translate }}
@@ -321,6 +327,12 @@ interface RoleNotice {
                       </td>
                       <td class="px-3 py-[15px] text-[13px] text-text-muted">
                         {{ role.permissionKeys.length }}
+                      </td>
+                      <td
+                        class="px-3 py-[15px] text-[13px] text-text-muted"
+                        [attr.data-role-users]="role.id"
+                      >
+                        {{ roleUserCount(role.id) ?? '—' }}
                       </td>
                       <td class="px-[18px] py-[15px] text-center">
                         <button
@@ -427,6 +439,25 @@ export class RolesPage {
       permissions: PermissionCatalogItem[];
     },
   });
+
+  /** Members, for the users-per-role column (#3248); only for those who may read members. */
+  private readonly members = rxResource({
+    params: () =>
+      this.rolesService.canReadMembers()
+        ? this.session.currentTenant()?.tenantMembershipId
+        : undefined,
+    stream: () => this.rolesService.loadMembers(),
+    defaultValue: [] as MemberListItem[],
+  });
+  private readonly memberCountByRole = computed(() =>
+    this.rolesService.countMembersByRole(valueOr(this.members, [] as MemberListItem[])),
+  );
+
+  /** The users holding the role; null (shown as "—") without the members permission or while loading. */
+  protected roleUserCount(roleId: string): number | null {
+    if (!this.canReadMembers() || this.members.status() !== 'resolved') return null;
+    return this.memberCountByRole().get(roleId) ?? 0;
+  }
 
   protected readonly roles = computed(() => valueOr(this.catalog, EMPTY_CATALOG).roles);
   protected readonly permissionCatalog = computed(

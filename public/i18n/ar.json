@@ -607,6 +607,7 @@
     "colType": "النوع",
     "colStatus": "الحالة",
     "colPermissions": "الصلاحيات",
+    "colUsers": "المستخدمون",
     "colActions": "إجراءات"
   },
   "permissions": {
