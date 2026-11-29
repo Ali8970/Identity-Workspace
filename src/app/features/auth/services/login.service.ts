@@ -27,6 +27,7 @@ export class LoginService {
       selectionRestartRequired: params.get('selectionRestartRequired') === '1',
       justOnboarded: params.get('onboarded') === '1',
       justActivated: params.get('activated') === '1',
+      accessChanged: params.get('accessChanged') === '1',
       email: loginEmailFromQuery(params.get('email')),
     };
   }

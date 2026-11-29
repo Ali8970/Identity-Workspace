@@ -31,6 +31,8 @@ export interface LoginQueryState {
   justOnboarded: boolean;
   /** `?activated=1` — set-password finished and sent the user here to sign in. */
   justActivated: boolean;
+  /** `?accessChanged=1` — the user's own access changed (e.g. made a team manager) and the server ended the session. */
+  accessChanged: boolean;
   /** `?email=` — carried from company registration when the owner already has an account. */
   email: string | null;
 }

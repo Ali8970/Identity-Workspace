@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -97,9 +98,12 @@ interface TeamRow {
           <span
             class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border-[1.468px] border-border-button bg-surface text-[11px] font-bold text-info"
             aria-hidden="true"
-          >1</span>
+            >1</span
+          >
           <div class="min-w-0">
-            <p class="m-0 text-[13px] font-bold text-text">{{ 'teams.guideOrgTitle' | translate }}</p>
+            <p class="m-0 text-[13px] font-bold text-text">
+              {{ 'teams.guideOrgTitle' | translate }}
+            </p>
             <p class="m-0 mt-0.5 text-[12px] leading-normal text-text-muted">
               {{ 'teams.guideOrgBody' | translate }}
             </p>
@@ -109,9 +113,12 @@ interface TeamRow {
           <span
             class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border-[1.468px] border-border-button bg-surface text-[11px] font-bold text-info"
             aria-hidden="true"
-          >2</span>
+            >2</span
+          >
           <div class="min-w-0">
-            <p class="m-0 text-[13px] font-bold text-text">{{ 'teams.guideAppTitle' | translate }}</p>
+            <p class="m-0 text-[13px] font-bold text-text">
+              {{ 'teams.guideAppTitle' | translate }}
+            </p>
             <p class="m-0 mt-0.5 text-[12px] leading-normal text-text-muted">
               {{ 'teams.guideAppBody' | translate }}
             </p>
@@ -121,9 +128,12 @@ interface TeamRow {
           <span
             class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border-[1.468px] border-border-button bg-surface text-[11px] font-bold text-info"
             aria-hidden="true"
-          >3</span>
+            >3</span
+          >
           <div class="min-w-0">
-            <p class="m-0 text-[13px] font-bold text-text">{{ 'teams.guideTeamTitle' | translate }}</p>
+            <p class="m-0 text-[13px] font-bold text-text">
+              {{ 'teams.guideTeamTitle' | translate }}
+            </p>
             <p class="m-0 mt-0.5 text-[12px] leading-normal text-text-muted">
               {{ 'teams.guideTeamBody' | translate }}
             </p>
@@ -273,9 +283,7 @@ interface TeamRow {
                 @case ('Organization') {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
                     <rect x="4" y="4" width="16" height="16" rx="2" />
-                    <path
-                      d="M9 20v-4h6v4M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01"
-                    />
+                    <path d="M9 20v-4h6v4M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01" />
                   </svg>
                 }
                 @case ('Application') {
@@ -443,7 +451,10 @@ interface TeamRow {
             } @else {
               <form class="workspace-form" (submit)="saveManager($event)" novalidate>
                 <div class="mb-3.5 flex flex-col gap-1">
-                  <label class="text-[12px] font-semibold text-text-muted" for="team-manager-select">
+                  <label
+                    class="text-[12px] font-semibold text-text-muted"
+                    for="team-manager-select"
+                  >
                     {{ 'teams.managerLabel' | translate }}
                   </label>
                   <div class="relative">
@@ -472,6 +483,16 @@ interface TeamRow {
                     }}
                   </p>
                 </div>
+
+                @if (managerChoiceInvolvesMe()) {
+                  <p
+                    class="m-0 mb-3.5 rounded-lg bg-warning-bg px-3 py-2 text-[12px] leading-5 text-warning-text"
+                    role="note"
+                    data-ui="self-manager-warning"
+                  >
+                    {{ 'teams.selfManagerWarning' | translate }}
+                  </p>
+                }
 
                 <div class="workspace-form__actions workspace-dialog__actions">
                   <button
@@ -576,7 +597,10 @@ interface TeamRow {
             } @else {
               <form class="workspace-form" (submit)="saveAddMember($event)" novalidate>
                 <div class="mb-3.5 flex flex-col gap-1">
-                  <label class="text-[12px] font-semibold text-text-muted" for="team-add-member-select">
+                  <label
+                    class="text-[12px] font-semibold text-text-muted"
+                    for="team-add-member-select"
+                  >
                     {{ 'teams.addMemberLabel' | translate }}
                   </label>
                   <div class="relative">
@@ -645,7 +669,7 @@ interface TeamRow {
     @if (managerRemoveTarget(); as team) {
       <app-confirm-dialog
         title="teams.removeManagerTitle"
-        body="teams.removeManagerBody"
+        [body]="isMyManagerRole(team) ? 'teams.removeManagerBodySelf' : 'teams.removeManagerBody'"
         [bodyParams]="{ team: team.name }"
         confirmLabel="teams.removeManager"
         cancelLabel="common.cancel"
@@ -661,6 +685,22 @@ interface TeamRow {
 export class TeamsPage {
   private readonly teamsService = inject(TeamsService);
   private readonly session = inject(SessionStore);
+  private readonly router = inject(Router);
+
+  /** The signed-in user's membership in this company. */
+  private readonly myMembershipId = computed(
+    () => this.session.currentTenant()?.tenantMembershipId ?? null,
+  );
+
+  /**
+   * Becoming or stopping being a team manager changes the person's own access, and the server
+   * ends that person's session. When the person is the signed-in user, say so before saving.
+   */
+  protected readonly managerChoiceInvolvesMe = computed(() => {
+    const team = this.assignTeam();
+    const choice = this.managerChoice();
+    return team !== null && this.changeInvolvesMe(team, choice === '' ? null : choice);
+  });
   private readonly applicationLabels = inject(ApplicationLabels);
   protected readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
@@ -859,9 +899,7 @@ export class TeamsPage {
     if (!node.managerTenantMembershipId) {
       return '';
     }
-    const known = this.teamMembers().find(
-      (member) => member.id === node.managerTenantMembershipId,
-    );
+    const known = this.teamMembers().find((member) => member.id === node.managerTenantMembershipId);
     if (known) {
       return this.memberLabel(known);
     }
@@ -873,9 +911,7 @@ export class TeamsPage {
 
   protected canAddChild(node: TeamNode): boolean {
     const row = this.rows().find((entry) => entry.node.id === node.id);
-    return (
-      node.kind !== 'Organization' && row !== undefined && row.depth + 2 <= MAX_TEAM_DEPTH
-    );
+    return node.kind !== 'Organization' && row !== undefined && row.depth + 2 <= MAX_TEAM_DEPTH;
   }
 
   protected archiveBlockedReason(node: TeamNode): string | null {
@@ -977,16 +1013,46 @@ export class TeamsPage {
     }
   }
 
+  protected isMyManagerRole(team: TeamNode): boolean {
+    const me = this.myMembershipId();
+    return me !== null && team.managerTenantMembershipId === me;
+  }
+
+  private changeInvolvesMe(team: TeamNode, managerId: string | null): boolean {
+    const me = this.myMembershipId();
+    const current = team.managerTenantMembershipId ?? null;
+    return me !== null && managerId !== current && (managerId === me || current === me);
+  }
+
   private async applyManager(team: TeamNode, managerId: string | null): Promise<boolean> {
+    const involvesMe = this.changeInvolvesMe(team, managerId);
     this.saving.set(true);
     try {
       await firstValueFrom(this.teamsService.assignManager(team.id, managerId));
+      if (involvesMe && !(await this.sessionSurvived())) {
+        // Saved; the server ended this session because the user's own access changed.
+        void this.router.navigate(['/login'], {
+          queryParams: { accessChanged: '1', returnUrl: '/teams' },
+          replaceUrl: true,
+        });
+        return true;
+      }
       this.tree.reload();
       return true;
     } catch {
       return false;
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /** Whether the session still works after a change to the user's own access. */
+  private async sessionSurvived(): Promise<boolean> {
+    try {
+      await firstValueFrom(this.session.refresh());
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -1124,9 +1190,7 @@ export class TeamsPage {
 
     this.saving.set(true);
     try {
-      await firstValueFrom(
-        this.teamsService.addMember(team.id, { tenantMembershipId: choice }),
-      );
+      await firstValueFrom(this.teamsService.addMember(team.id, { tenantMembershipId: choice }));
       this.addMemberTeam.set(null);
       this.addMemberChoice.set('');
       await this.loadTeamMembers(team.id);

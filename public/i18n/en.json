@@ -26,6 +26,7 @@
       "retryIn": "Try again in {{seconds}}s",
 
       "activatedBanner": "Your password is set. Sign in to continue.",
+      "accessChangedBanner": "Your access changed. Sign in again to continue.",
       "titleContinue": "Continue to your app",
       "subtitleContinue": "Sign in to open the Brooch application you requested."
     },
@@ -773,6 +774,8 @@
     "removeManager": "Remove manager",
     "removeManagerTitle": "Remove team manager",
     "removeManagerBody": "Remove the manager from “{{team}}”? The team will have no manager until a new one is assigned.",
+    "removeManagerBodySelf": "Remove yourself as manager of “{{team}}”? This changes your own access, so you will be signed out and asked to sign in again.",
+    "selfManagerWarning": "This changes your own access. After saving you will be signed out and asked to sign in again.",
     "managerBadge": "Team manager",
     "subteamsEmpty": "This team has no sub-teams yet.",
     "subteamsOrganizationHint": "Sub-teams are created under an application team, not directly under the organization.",

@@ -214,6 +214,8 @@ export class LoginPage {
   protected readonly selectionRestartRequired = signal(false);
   /** Arrived from a finished set-password — sign-in is the next step. */
   protected readonly justActivated = signal(false);
+  /** Arrived after the user's own access changed and the server ended the session. */
+  protected readonly accessChanged = signal(false);
   protected readonly redirecting = signal(false);
   protected readonly showPassword = signal(false);
   protected readonly submitted = signal(false);
@@ -244,6 +246,13 @@ export class LoginPage {
         messageKey: 'auth.login.activatedBanner',
       };
     }
+    if (this.accessChanged()) {
+      return {
+        kind: 'restart' as const,
+        toneClass: 'auth-status--warning',
+        messageKey: 'auth.login.accessChangedBanner',
+      };
+    }
     if (this.selectionRestartRequired()) {
       return {
         kind: 'restart' as const,
@@ -269,6 +278,7 @@ export class LoginPage {
     this.returnUrl.set(query.returnUrl);
     this.selectionRestartRequired.set(query.selectionRestartRequired);
     this.justActivated.set(query.justActivated);
+    this.accessChanged.set(query.accessChanged);
     if (query.email) {
       afterNextRender(() => {
         this.passwordField()?.nativeElement.focus();
