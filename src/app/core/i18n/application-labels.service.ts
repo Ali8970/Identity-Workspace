@@ -1,6 +1,7 @@
 import { Service, computed, inject } from '@angular/core';
 import { SessionStore } from '../auth/session.store';
 import { LanguageService } from './language.service';
+import { permissionScopeLabel } from './permission-label';
 
 @Service()
 export class ApplicationLabels {
@@ -23,6 +24,7 @@ export class ApplicationLabels {
     if (entry) {
       return this.language.pick(entry.ar, entry.en);
     }
-    return this.language.labelOr(`apps.${applicationKey}`, applicationKey);
+    // An application the user holds no role in is not in the session: name it from the app catalogue.
+    return permissionScopeLabel(this.language, applicationKey);
   }
 }
