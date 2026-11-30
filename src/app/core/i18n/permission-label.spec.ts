@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   permissionActionLabel,
   permissionDisplayLabel,
+  permissionGroupLabel,
   permissionScopeLabel,
   type PermissionLabelSource,
 } from './permission-label';
@@ -50,9 +51,7 @@ describe('permissionDisplayLabel', () => {
   });
 
   it('composes a label from a bare key', () => {
-    expect(permissionDisplayLabel(labels, 'crm.leads.view.all')).toBe(
-      'View · All records — Leads',
-    );
+    expect(permissionDisplayLabel(labels, 'crm.leads.view.all')).toBe('View · All records — Leads');
     expect(permissionDisplayLabel(labels, 'identity.roles.read')).toBe('Read — Roles');
     expect(permissionDisplayLabel(labels, 'activity.activities.manage')).toBe(
       'Manage — Activities',
@@ -91,5 +90,50 @@ describe('permissionDisplayLabel', () => {
     expect(permissionActionLabel(arabic, 'crm.projects.certificates')).toBe('الشهادات');
     expect(permissionActionLabel(arabic, 'crm.opportunities.edit.stage')).toBe('تعديل · المرحلة');
     expect(permissionScopeLabel(arabic, 'filestorage')).toBe('تخزين الملفات');
+  });
+});
+
+describe('permissionGroupLabel', () => {
+  const arabic = language(
+    {
+      'permissions.groups.commissions.admin': 'إدارة العمولات',
+      'permissions.groups.commissions.reports': 'تقارير العمولة',
+      'permissions.groups.projectSummary': 'ملخص المشاريع',
+      'permissions.groups.leads': 'العملاء المحتملون',
+      'permissions.groups.sal': 'العملاء المقبولون للمبيعات',
+      'permissions.groups.developer_portal': 'بوابة المطور',
+      'roles.perm.action.view': 'عرض',
+      'roles.perm.action.access': 'الدخول',
+    },
+    'ar',
+  );
+
+  it('uses the whole dotted group when the catalogue names it', () => {
+    expect(permissionGroupLabel(arabic, 'commissions.admin')).toBe('إدارة العمولات');
+  });
+
+  it('names the longest known prefix, then each other segment as a group or an action', () => {
+    expect(permissionGroupLabel(arabic, 'commissions.reports.projectSummary')).toBe(
+      'تقارير العمولة · ملخص المشاريع',
+    );
+    expect(permissionGroupLabel(arabic, 'leads.view')).toBe('العملاء المحتملون · عرض');
+    expect(permissionGroupLabel(arabic, 'sal.view')).toBe('العملاء المقبولون للمبيعات · عرض');
+  });
+
+  it('labels a key whose catalogue name is the key from its resource and action', () => {
+    expect(
+      permissionDisplayLabel(arabic, 'crm.developer_portal.access', {
+        nameAr: 'crm.developer_portal.access',
+        nameEn: 'crm.developer_portal.access',
+        resource: 'developer_portal',
+        action: 'access',
+      }),
+    ).toBe('الدخول — بوابة المطور');
+  });
+
+  it('humanizes only tokens neither map has', () => {
+    expect(permissionGroupLabel(language({}), 'nurturePool.matchReport')).toBe(
+      'Nurture pool · Match report',
+    );
   });
 });

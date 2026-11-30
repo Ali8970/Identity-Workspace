@@ -5,8 +5,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { failureStatus } from '../../../../core/error/error.model';
 import {
-  humanizePermissionToken,
   permissionActionLabel,
+  permissionGroupLabel,
   permissionScopeLabel,
 } from '../../../../core/i18n/permission-label';
 import { LanguageService } from '../../../../core/i18n/language.service';
@@ -238,10 +238,7 @@ export class MyAccessPage {
         const resourceGroups = [...resources.entries()]
           .map(([resource, keys]) => ({
             resource,
-            label: this.language.labelOr(
-              `permissions.groups.${resource}`,
-              humanizePermissionToken(resource),
-            ),
+            label: permissionGroupLabel(this.language, resource),
             items: keys
               .map((key) => ({ key, label: permissionActionLabel(this.language, key) }))
               .sort((left, right) => left.label.localeCompare(right.label, locale)),
@@ -254,7 +251,10 @@ export class MyAccessPage {
         };
       })
       .sort((left, right) =>
-        this.appLabel(left.applicationKey).localeCompare(this.appLabel(right.applicationKey), locale),
+        this.appLabel(left.applicationKey).localeCompare(
+          this.appLabel(right.applicationKey),
+          locale,
+        ),
       );
   });
 

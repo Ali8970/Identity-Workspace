@@ -588,7 +588,8 @@
         "booking_deposit": "Booking deposit",
         "negotiated_deposit": "Negotiated deposit",
         "refund": "Refund",
-        "stage": "Stage"
+        "stage": "Stage",
+        "access": "Access"
       }
     },
     "otherFilters": "Other filters",
@@ -633,7 +634,11 @@
         "clawback": "Cancellation and clawback",
         "dashboard": "Commission dashboard",
         "reports": "Commission reports",
-        "company": "Company commission revenue"
+        "company": "Company commission revenue",
+        "admin": "Commission administration",
+        "my": "My commissions",
+        "setup": "Project commission setup",
+        "unit": "Unit commission"
       },
       "users": "Users",
       "roles": "Roles",
@@ -670,7 +675,18 @@
       "certificates": "Certificates",
       "units": "Units",
       "tasks": "Tasks",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "projectSummary": "Project summary",
+      "collectionAging": "Collection aging",
+      "matchReport": "Match report",
+      "sal": "Sales accepted leads",
+      "sql": "Sales qualified leads",
+      "lookups": "Lookups",
+      "refunds": "Refunds",
+      "dashboard": "Dashboard",
+      "developer_portal": "Developer portal",
+      "unitSearch": "Quick unit search",
+      "files": "Files"
     }
   },
   "teams": {

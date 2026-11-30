@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, model, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
-  humanizePermissionToken,
   permissionDisplayLabel,
+  permissionGroupLabel,
 } from '../../../../core/i18n/permission-label';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { PermissionCatalogItem } from '../../models/workspace-feature.model';
@@ -55,7 +55,11 @@ type EntryState = 'selected' | 'available' | 'locked';
         />
       </div>
 
-      <div class="workspace-perm-tree__tools" role="group" [attr.aria-label]="'roles.perm.tools' | translate">
+      <div
+        class="workspace-perm-tree__tools"
+        role="group"
+        [attr.aria-label]="'roles.perm.tools' | translate"
+      >
         @if (modules().length > 1 && !searching()) {
           <button type="button" class="workspace-perm-tree__tool" (click)="expandAll()">
             {{ 'roles.perm.expandAll' | translate }}
@@ -99,7 +103,10 @@ type EntryState = 'selected' | 'available' | 'locked';
       @if (editable()) {
         <ul class="workspace-perm-tree__legend" [attr.aria-label]="'roles.perm.legend' | translate">
           <li class="workspace-perm-tree__legend-item">
-            <span class="workspace-perm-tree__swatch workspace-perm-tree__swatch--selected" aria-hidden="true"></span>
+            <span
+              class="workspace-perm-tree__swatch workspace-perm-tree__swatch--selected"
+              aria-hidden="true"
+            ></span>
             {{ 'roles.perm.legendSelected' | translate }}
           </li>
           <li class="workspace-perm-tree__legend-item">
@@ -142,7 +149,9 @@ type EntryState = 'selected' | 'available' | 'locked';
                   [checked]="moduleState === 'all'"
                   [indeterminate]="moduleState === 'some'"
                   [disabled]="moduleGrantable(module).length === 0"
-                  [attr.aria-label]="'roles.perm.moduleToggle' | translate: { module: module.label }"
+                  [attr.aria-label]="
+                    'roles.perm.moduleToggle' | translate: { module: module.label }
+                  "
                   (change)="toggleModule(module, $any($event.target).checked)"
                 />
               }
@@ -195,7 +204,9 @@ type EntryState = 'selected' | 'available' | 'locked';
                             "
                             (change)="toggleModule(resource, $any($event.target).checked)"
                           />
-                          <span class="workspace-perm-tree__resource-name">{{ resource.label }}</span>
+                          <span class="workspace-perm-tree__resource-name">{{
+                            resource.label
+                          }}</span>
                         </label>
                         <span class="workspace-perm-tree__module-count">
                           {{ selectedIn(resource) }}/{{ resource.keys.length }}
@@ -475,9 +486,7 @@ export class RolePermissionTree {
   protected toggleCollapsed(module: string): void {
     this.collapsed.update((current) => {
       const next =
-        current === 'all'
-          ? new Set(this.modules().map((item) => item.module))
-          : new Set(current);
+        current === 'all' ? new Set(this.modules().map((item) => item.module)) : new Set(current);
       if (!next.delete(module)) {
         next.add(module);
       }
@@ -512,6 +521,6 @@ export class RolePermissionTree {
   }
 
   private groupLabel(value: string): string {
-    return this.language.labelOr(`permissions.groups.${value}`, humanizePermissionToken(value));
+    return permissionGroupLabel(this.language, value);
   }
 }

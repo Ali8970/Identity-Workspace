@@ -62,17 +62,39 @@ function segmentLabel(language: PermissionLabelSource, part: string): string {
   );
 }
 
-function phrase(language: PermissionLabelSource, prefix: string, token: string): string {
-  const segments = token.split('.').filter(Boolean);
-  if (segments.length === 0) {
-    return '';
-  }
-  if (prefix === 'roles.perm.action.') {
-    return segments.map((part) => segmentLabel(language, part)).join(' · ');
-  }
-  return segments
-    .map((part) => language.labelOr(`${prefix}${part}`, humanizePermissionToken(part)))
+function actionPhrase(language: PermissionLabelSource, token: string): string {
+  return token
+    .split('.')
+    .filter(Boolean)
+    .map((part) => segmentLabel(language, part))
     .join(' · ');
+}
+
+/** A resource segment: a catalogue group first (`units`), then an action (`view`), then a readable token. */
+function groupSegmentLabel(language: PermissionLabelSource, part: string): string {
+  return (
+    translated(language, `permissions.groups.${part}`) ||
+    translated(language, `roles.perm.action.${part}`) ||
+    humanizePermissionToken(part)
+  );
+}
+
+/**
+ * Resource heading for a group such as `commissions.reports.projectSummary` or `leads.view`: the longest
+ * prefix the group catalogue names (`commissions.reports` → “Commission reports”), then every other segment
+ * on its own (`view` → “View”). Humanize only a token neither map has, so Arabic stays Arabic.
+ */
+export function permissionGroupLabel(language: PermissionLabelSource, resource: string): string {
+  const segments = resource.split('.').filter(Boolean);
+  for (let end = segments.length; end > 0; end--) {
+    const head = translated(language, `permissions.groups.${segments.slice(0, end).join('.')}`);
+    if (head) {
+      return [head, ...segments.slice(end).map((part) => groupSegmentLabel(language, part))].join(
+        ' · ',
+      );
+    }
+  }
+  return segments.map((part) => groupSegmentLabel(language, part)).join(' · ');
 }
 
 /** Application or module heading. Never returns the raw key. */
@@ -105,7 +127,7 @@ export function permissionActionLabel(
     return named;
   }
   const action = item?.action?.trim() || splitPermissionKey(key).action;
-  return phrase(language, 'roles.perm.action.', action) || permissionDisplayLabel(language, key, item);
+  return actionPhrase(language, action) || permissionDisplayLabel(language, key, item);
 }
 
 export function permissionDisplayLabel(
@@ -121,8 +143,8 @@ export function permissionDisplayLabel(
   const parsed = splitPermissionKey(key);
   const resource = item?.resource?.trim() || parsed.resource;
   const action = item?.action?.trim() || parsed.action;
-  const actionLabel = phrase(language, 'roles.perm.action.', action);
-  const resourceLabel = phrase(language, 'permissions.groups.', resource);
+  const actionLabel = actionPhrase(language, action);
+  const resourceLabel = permissionGroupLabel(language, resource);
 
   if (actionLabel && resourceLabel && resourceLabel.toLowerCase() !== actionLabel.toLowerCase()) {
     return `${actionLabel} — ${resourceLabel}`;
