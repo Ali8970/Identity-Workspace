@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AvailableApplicationDto } from '../../../../models/auth.model';
-import {
-  buildLauncherApps,
-  isDeveloperPersona,
-  productCodeFromApplication,
-} from './application-catalogue';
+import { buildLauncherApps, productCodeFromApplication } from './application-catalogue';
 
 function app(
   partial: Partial<AvailableApplicationDto> & Pick<AvailableApplicationDto, 'key'>,
@@ -34,9 +30,9 @@ describe('productCodeFromApplication', () => {
     expect(productCodeFromApplication(app({ key: 'crm', nameEn: 'CRM' }))).toBe('sos');
   });
 
-  it('brands CRM as RE DOS for the developer persona', () => {
+  it('maps the developer portal registry key to RE DOS', () => {
     expect(
-      productCodeFromApplication(app({ key: 'crm', nameEn: 'CRM' }), { developer: true }),
+      productCodeFromApplication(app({ key: 'developer_portal', nameEn: 'Developer Portal' })),
     ).toBe('dos');
   });
 
@@ -48,44 +44,6 @@ describe('productCodeFromApplication', () => {
     expect(
       productCodeFromApplication(app({ key: 'administration', nameEn: 'Administration' })),
     ).toBeNull();
-  });
-});
-
-describe('isDeveloperPersona', () => {
-  it('brands an empty session as sales', () => {
-    expect(
-      isDeveloperPersona({
-        roles: [],
-        permissions: [],
-      }),
-    ).toBe(false);
-  });
-
-  it('detects the CRM developer-owner role', () => {
-    expect(
-      isDeveloperPersona({
-        roles: [{ code: 'CRM_DEVELOPER_OWNER' }],
-        permissions: [],
-      }),
-    ).toBe(true);
-  });
-
-  it('detects the developer portal permission on its own', () => {
-    expect(
-      isDeveloperPersona({
-        roles: [],
-        permissions: ['crm.developer_portal.access'],
-      }),
-    ).toBe(true);
-  });
-
-  it('keeps a portal permission mixed with other CRM grants on the sales brand', () => {
-    expect(
-      isDeveloperPersona({
-        roles: [],
-        permissions: ['crm.developer_portal.access', 'crm.leads.read'],
-      }),
-    ).toBe(false);
   });
 });
 
@@ -125,7 +83,7 @@ describe('buildLauncherApps', () => {
     expect(mos.url).toBeNull();
   });
 
-  it('activates RE SOS from CRM when the session is not a developer', () => {
+  it('activates RE SOS from CRM and leaves RE DOS off', () => {
     const apps = buildLauncherApps(
       [
         app({ key: 'account', url: 'https://account.brooch.example', isCurrent: true }),
@@ -138,22 +96,38 @@ describe('buildLauncherApps', () => {
     expect(apps.find((item) => item.code === 'dos')?.active).toBe(false);
   });
 
-  it('activates RE DOS from CRM for developers and keeps the CRM url', () => {
+  it('activates RE DOS from the developer portal and keeps its url', () => {
     const apps = buildLauncherApps(
       [
         app({ key: 'account', url: 'https://account.brooch.example', isCurrent: true }),
-        app({ key: 'crm', url: 'https://crm.brooch.example' }),
+        app({ key: 'developer_portal', url: 'https://developer-portal.brooch.example' }),
       ],
       canLaunch,
-      { developer: true },
     );
 
     expect(apps.filter((item) => item.active).map((item) => item.code)).toEqual(['dos']);
     expect(apps.find((item) => item.code === 'dos')).toMatchObject({
       launchable: true,
-      url: 'https://crm.brooch.example',
+      url: 'https://developer-portal.brooch.example',
     });
     expect(apps.find((item) => item.code === 'sos')?.active).toBe(false);
+  });
+
+  it('shows both RE SOS and RE DOS when the company has CRM and the developer portal', () => {
+    const apps = buildLauncherApps(
+      [
+        app({ key: 'account', url: 'https://account.brooch.example', isCurrent: true }),
+        app({ key: 'crm', url: 'https://crm.brooch.example' }),
+        app({ key: 'developer_portal', url: 'https://developer-portal.brooch.example' }),
+      ],
+      canLaunch,
+    );
+
+    expect(apps.filter((item) => item.active).map((item) => item.code)).toEqual(['sos', 'dos']);
+    expect(apps.find((item) => item.code === 'sos')?.url).toBe('https://crm.brooch.example');
+    expect(apps.find((item) => item.code === 'dos')?.url).toBe(
+      'https://developer-portal.brooch.example',
+    );
   });
 
   it('prepends Administration only when the API returns it', () => {

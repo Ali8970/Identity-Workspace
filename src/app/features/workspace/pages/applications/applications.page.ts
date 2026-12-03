@@ -5,11 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { ApplicationsService } from '../../services/applications.service';
 import { ApplicationCard } from './application-card';
-import {
-  LauncherApplication,
-  buildLauncherApps,
-  isDeveloperPersona,
-} from './application-catalogue';
+import { LauncherApplication, buildLauncherApps } from './application-catalogue';
 import { ApplicationsSkeleton } from './applications.skeleton';
 
 @Component({
@@ -194,19 +190,11 @@ export class ApplicationsPage {
     this.route.snapshot.queryParamMap.get('onboarded') === '1',
   );
 
-  protected readonly apps = computed(() => {
-    const available = this.applicationsService.availableApplications();
-    const me = this.session.current();
-    const developer = isDeveloperPersona({
-      roles: me?.roles ?? [],
-      permissions: me?.permissions ?? [],
-    });
-    return buildLauncherApps(
-      available,
-      (url) => this.applicationsService.canLaunch(url),
-      { developer },
-    );
-  });
+  protected readonly apps = computed(() =>
+    buildLauncherApps(this.applicationsService.availableApplications(), (url) =>
+      this.applicationsService.canLaunch(url),
+    ),
+  );
   protected readonly availableCount = computed(
     () => this.apps().filter((app) => app.active).length,
   );

@@ -684,7 +684,10 @@
       "lookups": "Lookups",
       "refunds": "Refunds",
       "dashboard": "Dashboard",
-      "developer_portal": "Developer portal",
+      "developer_portal": "Developer Portal",
+      "full_project": "Full project details",
+      "link_reports": "Agency link reports",
+      "profile": "Profile",
       "unitSearch": "Quick unit search",
       "files": "Files"
     }

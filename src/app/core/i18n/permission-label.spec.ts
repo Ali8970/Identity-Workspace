@@ -101,7 +101,7 @@ describe('permissionGroupLabel', () => {
       'permissions.groups.projectSummary': 'ملخص المشاريع',
       'permissions.groups.leads': 'العملاء المحتملون',
       'permissions.groups.sal': 'العملاء المقبولون للمبيعات',
-      'permissions.groups.developer_portal': 'بوابة المطور',
+      'permissions.groups.full_project': 'التفاصيل الكاملة للمشروع',
       'roles.perm.action.view': 'عرض',
       'roles.perm.action.access': 'الدخول',
     },
@@ -122,13 +122,13 @@ describe('permissionGroupLabel', () => {
 
   it('labels a key whose catalogue name is the key from its resource and action', () => {
     expect(
-      permissionDisplayLabel(arabic, 'crm.developer_portal.access', {
-        nameAr: 'crm.developer_portal.access',
-        nameEn: 'crm.developer_portal.access',
-        resource: 'developer_portal',
-        action: 'access',
+      permissionDisplayLabel(arabic, 'developer_portal.full_project.view', {
+        nameAr: 'developer_portal.full_project.view',
+        nameEn: 'developer_portal.full_project.view',
+        resource: 'full_project',
+        action: 'view',
       }),
-    ).toBe('الدخول — بوابة المطور');
+    ).toBe('عرض — التفاصيل الكاملة للمشروع');
   });
 
   it('humanizes only tokens neither map has', () => {

@@ -684,7 +684,10 @@
       "lookups": "القوائم المرجعية",
       "refunds": "الاسترداد",
       "dashboard": "لوحة التحكم",
-      "developer_portal": "بوابة المطور",
+      "developer_portal": "بوابة المطورين",
+      "full_project": "التفاصيل الكاملة للمشروع",
+      "link_reports": "بلاغات ربط الوكالات",
+      "profile": "الملف التعريفي",
       "unitSearch": "البحث السريع عن الوحدات",
       "files": "الملفات"
     }
