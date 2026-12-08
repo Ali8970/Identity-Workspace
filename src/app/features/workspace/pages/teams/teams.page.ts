@@ -707,7 +707,7 @@ export class TeamsPage {
   });
 
   protected readonly maxDepth = MAX_TEAM_DEPTH;
-  protected readonly viewMode = signal<'chart' | 'list'>('list');
+  protected readonly viewMode = signal<'chart' | 'list'>('chart');
 
   private readonly tree = rxResource({
     // Keyed on the active company so a company switch re-fetches automatically.

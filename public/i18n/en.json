@@ -186,7 +186,7 @@
     }
   },
   "shell": {
-    "applications": "Applications",
+    "applications": "Working space",
     "members": "Members",
     "roles": "Roles",
     "teams": "Organization",
@@ -218,21 +218,21 @@
     }
   },
   "applications": {
-    "title": "Your apps in one place",
+    "title": "Your working spaces in one place",
     "workspace": "Workspace",
-    "subtitle": "Pick an app to start. Available apps open with your current Brooch session, without signing in again.",
-    "all": "All applications",
+    "subtitle": "Pick a working space to start. Available working spaces open with your current Brooch session, without signing in again.",
+    "all": "All working spaces",
     "available": "Available",
     "unavailable": "Unavailable",
-    "unavailableHint": "This app is not available for your account yet",
-    "open": "Open app",
+    "unavailableHint": "This working space is not available for your account yet",
+    "open": "Open working space",
     "opening": "Opening…",
-    "count": "{{count}} apps",
+    "count": "{{count}} working spaces",
     "availableCount": "{{count}} available",
     "sessionTitle": "Connected to your Brooch account",
-    "sessionBody": "Your current session stays active when you open any available app.",
+    "sessionBody": "Your current session stays active when you open any available working space.",
     "justOnboarded": "Company activated. Welcome to your workspace.",
-    "loading": "Loading your applications…",
+    "loading": "Loading your working spaces…",
     "products": {
       "mos": { "name": "Real Estate Management Operating System", "code": "RE MOS" },
       "aos": { "name": "Real Estate Asset Operating System", "code": "RE AOS" },
