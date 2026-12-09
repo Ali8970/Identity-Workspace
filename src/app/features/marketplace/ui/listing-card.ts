@@ -16,8 +16,9 @@ import { StatusPillView } from './status-pill';
  * `featured` only adds the "Featured" badge.
  *
  * The whole card is a single link — no nested buttons — so it reads as one item to a screen
- * reader and one tab stop to a keyboard. The name has a full-width row of its own, so a long
- * status ("Trial until 14 December 2026") sits on the banner and can never squeeze it.
+ * reader and one tab stop to a keyboard. The status ("Trial until 14 December 2026") sits on
+ * the white row beside the mark — on the banner it wrapped under the lifted mark and was
+ * hidden — and the name has a full-width row of its own, so neither squeezes the other.
  */
 @Component({
   selector: 'app-listing-card',
@@ -64,18 +65,20 @@ import { StatusPillView } from './status-pill';
               {{ 'marketplace.typeBadge.' + listing().type | translate }}
             </span>
           </span>
-          @if (pill(); as status) {
-            <app-status-pill [pill]="status" />
-          }
         </div>
       </div>
 
       <div class="flex flex-1 flex-col px-5 pb-5">
-        <span
-          class="relative z-10 -mt-8 w-fit rounded-[14px] bg-surface p-1 shadow-[var(--shadow-app-card)] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-        >
-          <app-listing-mark [listing]="listing()" [large]="true" />
-        </span>
+        <div class="relative z-10 -mt-8 flex flex-wrap items-end justify-between gap-2">
+          <span
+            class="w-fit rounded-[14px] bg-surface p-1 shadow-[var(--shadow-app-card)] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          >
+            <app-listing-mark [listing]="listing()" [large]="true" />
+          </span>
+          @if (pill(); as status) {
+            <app-status-pill class="mb-1" [pill]="status" />
+          }
+        </div>
 
         <h3
           class="mt-3 mb-0 line-clamp-2 text-[17px] leading-[1.4] font-bold text-text transition-colors group-hover:text-primary"
