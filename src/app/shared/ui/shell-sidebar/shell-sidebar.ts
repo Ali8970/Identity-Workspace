@@ -64,6 +64,26 @@ import { ShellNavGroup } from '../../layouts/shell-nav.model';
               stroke-width="1.4"
             />
           }
+          @case ('marketplace') {
+            <path
+              d="M2.5 6 3.6 2.8a1 1 0 0 1 .95-.68h6.9a1 1 0 0 1 .95.68L13.5 6"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M2.5 6c0 1 .8 1.8 1.83 1.8S6.17 7 6.17 6c0 1 .82 1.8 1.83 1.8S9.83 7 9.83 6c0 1 .82 1.8 1.84 1.8S13.5 7 13.5 6"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M3.5 7.8v5.2a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5V7.8M6.5 13.5v-3h3v3"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+          }
           @case ('members') {
             <circle cx="8" cy="5.5" r="2.25" stroke="currentColor" stroke-width="1.4" />
             <path
@@ -109,8 +129,21 @@ import { ShellNavGroup } from '../../layouts/shell-nav.model';
             />
           }
           @case ('subscription') {
-            <rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4" />
-            <path d="M2 6.5h12M4.5 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            <rect
+              x="2"
+              y="3.5"
+              width="12"
+              height="9"
+              rx="1.5"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <path
+              d="M2 6.5h12M4.5 10h3"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
           }
           @case ('account') {
             <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4" />

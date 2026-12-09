@@ -1,5 +1,6 @@
 export type ShellNavIcon =
   | 'applications'
+  | 'marketplace'
   | 'members'
   | 'roles'
   | 'teams'

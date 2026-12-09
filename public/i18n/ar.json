@@ -187,6 +187,7 @@
   },
   "shell": {
     "applications": "مساحات العمل",
+    "marketplace": "السوق",
     "members": "الأعضاء",
     "roles": "الأدوار",
     "teams": "الهيكل التنظيمي",
@@ -215,6 +216,260 @@
     "nav": {
       "workspace": "عملك",
       "directory": "الإدارة"
+    }
+  },
+  "marketplace": {
+    "title": "السوق",
+    "subtitle": "أضف إلى شركتك تطبيقات وتكاملات وخدمات من مكان واحد.",
+    "loading": "جارٍ تحميل السوق…",
+    "featured": "مميّزة",
+    "all": "كل العناصر",
+    "results": "{{count}} نتيجة",
+    "worksWith": "يعمل مع",
+    "byBrooch": "من بروش",
+    "rating": "{{rating}} ({{count}})",
+    "demo": {
+      "title": "بيانات تجريبية.",
+      "body": "المزوّدون والأسعار والتقييمات هنا للعرض فقط — لا يُخصم أي مبلغ ولا تظهر أي شركة حقيقية.",
+      "tag": "تجريبي"
+    },
+    "badge": {
+      "brooch": "من تطوير بروش",
+      "verified": "شريك موثّق",
+      "partner": "شريك"
+    },
+    "search": {
+      "label": "البحث في السوق",
+      "placeholder": "ابحث عن تطبيقات وتكاملات وخدمات"
+    },
+    "sort": {
+      "label": "الترتيب",
+      "popular": "الأكثر شيوعاً",
+      "newest": "الأحدث",
+      "name": "الاسم"
+    },
+    "type": {
+      "all": "الكل",
+      "brooch": "تطبيقات بروش",
+      "integration": "تكاملات",
+      "service": "خدمات"
+    },
+    "filters": {
+      "label": "عوامل التصفية",
+      "type": "نوع العنصر",
+      "category": "الفئة",
+      "price": "السعر",
+      "worksWith": "يعمل مع",
+      "clear": "مسح عوامل التصفية"
+    },
+    "priceFilter": {
+      "free": "مجاني",
+      "trial": "تجربة مجانية",
+      "paid": "مدفوع",
+      "quote": "عرض سعر"
+    },
+    "category": {
+      "ai": "الذكاء الاصطناعي",
+      "analytics": "التحليلات",
+      "account": "الحساب",
+      "government": "الخدمات الحكومية",
+      "rental": "الإيجار القصير",
+      "communication": "التواصل",
+      "accounting": "المحاسبة",
+      "documents": "المستندات والتوقيع",
+      "payments": "المدفوعات",
+      "marketing": "التسويق",
+      "valuation": "التقييم",
+      "media": "التصوير والجولات",
+      "facility": "إدارة المرافق",
+      "maintenance": "الصيانة"
+    },
+    "price": {
+      "free": "مجاني",
+      "quote": "السعر عند الطلب",
+      "from": "من {{price}} شهرياً",
+      "trial": "تجربة مجانية {{days}} يوماً"
+    },
+    "level": {
+      "none": "جزء من اشتراكك في بروش",
+      "referral": "يتولى المزوّد الطلب",
+      "api": "يتصل ببياناتك في بروش بعد موافقتك",
+      "outbound": "تتصل بروش بخدمة المزوّد"
+    },
+    "empty": {
+      "noneTitle": "السوق قيد التجهيز",
+      "noneBody": "ستظهر التطبيقات والتكاملات والخدمات هنا قريباً.",
+      "noMatch": "لا توجد نتائج مطابقة لعوامل التصفية",
+      "noMatchQuery": "لا توجد نتائج لـ «{{q}}»",
+      "noMatchBody": "جرّب كلمة أخرى أو امسح عوامل التصفية.",
+      "failedTitle": "تعذّر تحميل السوق."
+    },
+    "action": {
+      "subscribe": "اشترك",
+      "startTrial": "ابدأ التجربة المجانية",
+      "connect": "اربط",
+      "reconnect": "أعد الربط",
+      "requestQuote": "اطلب عرض سعر",
+      "resume": "استأنف الاشتراك",
+      "checkPayment": "تحقّق من الدفع",
+      "manage": "إدارة",
+      "askOwner": "مالك الشركة فقط يمكنه إضافة هذا. اطلبه من المالك إن احتجته.",
+      "unavailable": "هذا العنصر غير متاح حالياً."
+    },
+    "status": {
+      "active": "نشط",
+      "trial": "تجربة حتى {{date}}",
+      "pendingPayment": "الدفع قيد التأكيد",
+      "grace": "مستحق الدفع قبل {{date}}",
+      "cancels": "يُلغى في {{date}}",
+      "expired": "منتهٍ",
+      "connected": "مربوط",
+      "notConnected": "غير مربوط",
+      "needsAttention": "يحتاج انتباهاً",
+      "disconnected": "مفصول"
+    },
+    "requestStatus": {
+      "sent": "أُرسل",
+      "viewed": "اطّلع عليه المزوّد",
+      "quoted": "وصل عرض السعر",
+      "accepted": "مقبول",
+      "declined": "مرفوض",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "details": {
+      "back": "العودة إلى السوق",
+      "overview": "نظرة عامة",
+      "features": "ما ستحصل عليه",
+      "howItWorks": "كيف يعمل",
+      "permissions": "الصلاحيات المطلوبة",
+      "permissionsLead": "توافق عليها قبل مشاركة أي شيء، ويمكنك الفصل في أي وقت.",
+      "faq": "أسئلة شائعة",
+      "pricing": "الأسعار",
+      "provider": "المزوّد",
+      "integration": "طريقة الربط",
+      "requirements": "ستحتاج إلى",
+      "related": "ذات صلة",
+      "notFoundTitle": "لم يُعثر على هذا العنصر",
+      "notFoundBody": "ربما أُزيل أو أن الرابط غير صحيح."
+    },
+    "subscribe": {
+      "title": "الاشتراك في {{name}}",
+      "stepOf": "الخطوة {{step}} من {{total}}",
+      "planHeading": "اختر الخطة",
+      "period": "دورة الفوترة",
+      "monthly": "شهري",
+      "annual": "سنوي",
+      "recommended": "موصى بها",
+      "perMonth": "{{price}} شهرياً",
+      "perYear": "{{price}} سنوياً",
+      "save": "وفّر {{percent}}٪",
+      "termsHeading": "راجع ووافق",
+      "permissionsLead": "سيتمكن {{provider}} من:",
+      "nextTrial": "مجاناً لمدة {{days}} يوماً، ثم {{recurring}}. ألغِ قبل انتهاء التجربة ولن يُخصم شيء.",
+      "nextPaid": "سيُخصم {{recurring}} حتى تلغي. الإلغاء يُبقي الوصول حتى نهاية الفترة المدفوعة.",
+      "accept": "أوافق على شروط الخدمة وسياسة الاسترداد.",
+      "paymentHeading": "الدفع",
+      "confirmHeading": "التأكيد",
+      "plan": "الخطة",
+      "billing": "الفوترة",
+      "total": "الإجمالي اليوم",
+      "dueToday": "المستحق اليوم",
+      "vat": "الأسعار شاملة ضريبة القيمة المضافة.",
+      "demoPayment": "تجريبي: لا تُطلب بطاقة ولا يُخصم أي مبلغ.",
+      "pay": "ادفع {{price}}",
+      "startTrial": "ابدأ التجربة المجانية",
+      "next": "متابعة",
+      "back": "رجوع",
+      "success": "{{name}} نشط الآن",
+      "trialStarted": "بدأت تجربة {{name}}",
+      "successBody": "جاهز للاستخدام في تطبيقاتك المشمولة.",
+      "successConnect": "خطوة أخيرة: اربطه ليبدأ العمل.",
+      "pending": "نتحقق من الدفع",
+      "pendingBody": "قد يستغرق ذلك لحظات. لا يُفعّل شيء قبل تأكيد الدفع.",
+      "checkAgain": "تحقّق مجدداً",
+      "failed": "لم تتم عملية الدفع",
+      "failedBody": "لم يُخصم أي مبلغ ولم يُضف شيء. حاول مجدداً أو استخدم بطاقة أخرى.",
+      "goInstalled": "الذهاب إلى المثبّتة",
+      "done": "تم"
+    },
+    "connect": {
+      "title": "ربط {{name}}",
+      "reviewHeading": "قبل الربط",
+      "apiLead": "سيطلب {{provider}} الوصول إلى بيانات بروش التالية، وتوافق على ذلك في الخطوة التالية.",
+      "outboundLead": "ستتصل بروش بـ {{provider}} بحساب شركتك للقيام بما يلي:",
+      "revoke": "يمكنك الفصل في أي وقت من صفحة المثبّتة، ويتوقف الوصول فوراً.",
+      "continue": "متابعة",
+      "consentEyebrow": "حساب بروش",
+      "consentHeading": "السماح لـ {{provider}} بالوصول إلى {{company}}؟",
+      "basicProfile": "معرفة اسمك وشركتك",
+      "consentNote": "لا تشارك بروش كلمة مرورك ولا جلستك مع المزوّد.",
+      "demoConsent": "تجريبي: في النسخة الفعلية هذه صفحة تسجيل دخول بروش يحوّلك إليها المزوّد.",
+      "allow": "سماح",
+      "deny": "رفض",
+      "result": {
+        "connectedTitle": "تم ربط {{name}}",
+        "connectedBody": "يمكنه الآن العمل مع بيانات بروش ضمن الصلاحيات التي وافقت عليها.",
+        "needsAttentionTitle": "{{name}} يحتاج انتباهاً",
+        "needsAttentionBody": "لم يكتمل الربط. أعد الربط للمحاولة مجدداً.",
+        "deniedTitle": "لم يُربط شيء",
+        "deniedBody": "رفضت الوصول، فلم تتم مشاركة أي شيء."
+      }
+    },
+    "quote": {
+      "title": "اطلب عرض سعر",
+      "lead": "سيرد {{provider}} بالسعر والموعد. لا يتم الدفع عبر بروش.",
+      "city": "المدينة",
+      "cityRequired": "أدخل المدينة.",
+      "date": "التاريخ المفضّل",
+      "dateInvalid": "اختر اليوم أو تاريخاً لاحقاً.",
+      "contact": "الشخص المسؤول",
+      "contactRequired": "أدخل اسم الشخص المسؤول.",
+      "notes": "تفاصيل (اختياري)",
+      "notesHint": "{{count}} / {{max}}",
+      "send": "إرسال الطلب"
+    },
+    "installed": {
+      "link": "المثبّتة ({{count}})",
+      "title": "المثبّتة",
+      "subtitle": "اشتراكات شركتك واتصالاتها وطلبات الخدمات.",
+      "subtitleMember": "ما أضافته شركتك. مالك الشركة فقط يمكنه تغييره.",
+      "billing": "الفوترة والفواتير",
+      "tabs": "أقسام المثبّتة",
+      "tab": {
+        "subscriptions": "الاشتراكات ({{count}})",
+        "connections": "الاتصالات ({{count}})",
+        "requests": "طلبات الخدمات ({{count}})"
+      },
+      "included": "مشمول في باقتك",
+      "renews": "يتجدد {{date}}",
+      "trialEnds": "تنتهي التجربة {{date}}",
+      "cancel": "إلغاء الاشتراك",
+      "disconnect": "فصل",
+      "browse": "تصفّح السوق",
+      "empty": {
+        "subscriptions": "لا توجد اشتراكات بعد",
+        "connections": "لا توجد اتصالات بعد",
+        "requests": "لا توجد طلبات خدمات بعد"
+      },
+      "confirm": {
+        "cancelTitle": "إلغاء هذا الاشتراك؟",
+        "cancelBody": "يبقى {{name}} متاحاً حتى {{date}} ثم يتوقف. يمكنك الاستئناف قبل ذلك.",
+        "disconnectTitle": "فصل هذا التطبيق؟",
+        "disconnectBody": "يفقد {{name}} الوصول إلى بيانات بروش فوراً. يبقى أي اشتراك كما هو."
+      }
+    },
+    "toast": {
+      "connectedTitle": "تم الربط",
+      "connectedBody": "يمكن للتطبيق البدء بالعمل مع بياناتك.",
+      "quoteTitle": "تم إرسال الطلب",
+      "quoteBody": "يرد المزوّد عادة خلال يومي عمل.",
+      "resumedTitle": "تم استئناف الاشتراك",
+      "resumedBody": "سيتجدد كالمعتاد.",
+      "cancelTitle": "تم إلغاء الاشتراك",
+      "cancelBody": "يستمر الوصول حتى نهاية الفترة المدفوعة.",
+      "disconnectTitle": "تم الفصل",
+      "disconnectBody": "لم يعد للتطبيق وصول إلى بياناتك."
     }
   },
   "applications": {

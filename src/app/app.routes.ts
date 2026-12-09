@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { environment } from '../environments/environment';
 import {
   authGuard,
   guestGuard,
@@ -11,8 +12,7 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./features/auth/pages/login/login.page').then((m) => m.LoginPage),
+    loadComponent: () => import('./features/auth/pages/login/login.page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
@@ -40,9 +40,7 @@ export const routes: Routes = [
     path: 'set-password',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./features/auth/pages/set-password/set-password.page').then(
-        (m) => m.SetPasswordPage,
-      ),
+      import('./features/auth/pages/set-password/set-password.page').then((m) => m.SetPasswordPage),
   },
   {
     path: 'select-company',
@@ -121,8 +119,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./shared/layouts/shell-layout').then((m) => m.ShellLayout),
+    loadComponent: () => import('./shared/layouts/shell-layout').then((m) => m.ShellLayout),
     children: [
       {
         path: '',
@@ -144,11 +141,16 @@ export const routes: Routes = [
               ),
           },
           {
+            // Marketplace demo (M0, mock data). Off in production builds; see docs/marketplace.
+            path: 'marketplace',
+            canMatch: [() => environment.marketplaceDemo],
+            loadChildren: () =>
+              import('./features/marketplace/marketplace.routes').then((m) => m.MARKETPLACE_ROUTES),
+          },
+          {
             path: 'members',
             loadComponent: () =>
-              import('./features/workspace/pages/members/members.page').then(
-                (m) => m.MembersPage,
-              ),
+              import('./features/workspace/pages/members/members.page').then((m) => m.MembersPage),
           },
           {
             path: 'roles',
@@ -184,9 +186,7 @@ export const routes: Routes = [
           {
             path: 'account',
             loadComponent: () =>
-              import('./features/workspace/pages/account/account.page').then(
-                (m) => m.AccountPage,
-              ),
+              import('./features/workspace/pages/account/account.page').then((m) => m.AccountPage),
           },
         ],
       },

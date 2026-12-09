@@ -187,6 +187,7 @@
   },
   "shell": {
     "applications": "Working space",
+    "marketplace": "Marketplace",
     "members": "Members",
     "roles": "Roles",
     "teams": "Organization",
@@ -215,6 +216,260 @@
     "nav": {
       "workspace": "Your work",
       "directory": "Admin"
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle": "Add apps, integrations and services to your company, all in one place.",
+    "loading": "Loading the Marketplace…",
+    "featured": "Featured",
+    "all": "All listings",
+    "results": "{{count}} results",
+    "worksWith": "Works with",
+    "byBrooch": "By Brooch",
+    "rating": "{{rating}} ({{count}})",
+    "demo": {
+      "title": "Demo data.",
+      "body": "Providers, prices and ratings here are illustrative only — nothing is charged and no real company is listed.",
+      "tag": "Demo"
+    },
+    "badge": {
+      "brooch": "Built by Brooch",
+      "verified": "Verified partner",
+      "partner": "Partner"
+    },
+    "search": {
+      "label": "Search the Marketplace",
+      "placeholder": "Search apps, integrations and services"
+    },
+    "sort": {
+      "label": "Sort",
+      "popular": "Most popular",
+      "newest": "Newest",
+      "name": "Name"
+    },
+    "type": {
+      "all": "All",
+      "brooch": "Brooch apps",
+      "integration": "Integrations",
+      "service": "Services"
+    },
+    "filters": {
+      "label": "Filters",
+      "type": "Listing type",
+      "category": "Category",
+      "price": "Price",
+      "worksWith": "Works with",
+      "clear": "Clear filters"
+    },
+    "priceFilter": {
+      "free": "Free",
+      "trial": "Free trial",
+      "paid": "Paid",
+      "quote": "Quote"
+    },
+    "category": {
+      "ai": "AI",
+      "analytics": "Analytics",
+      "account": "Account",
+      "government": "Government",
+      "rental": "Short-term rental",
+      "communication": "Communication",
+      "accounting": "Accounting",
+      "documents": "Documents & e-signature",
+      "payments": "Payments",
+      "marketing": "Marketing",
+      "valuation": "Valuation",
+      "media": "Photography & tours",
+      "facility": "Facility management",
+      "maintenance": "Maintenance"
+    },
+    "price": {
+      "free": "Free",
+      "quote": "Quote on request",
+      "from": "From {{price}} / month",
+      "trial": "{{days}}-day free trial"
+    },
+    "level": {
+      "none": "Part of your Brooch subscription",
+      "referral": "Request handled by the provider",
+      "api": "Connects to your Brooch data with your approval",
+      "outbound": "Brooch connects to the provider's service"
+    },
+    "empty": {
+      "noneTitle": "The Marketplace is being prepared",
+      "noneBody": "Apps, integrations and services will appear here soon.",
+      "noMatch": "Nothing matches these filters",
+      "noMatchQuery": "No results for “{{q}}”",
+      "noMatchBody": "Try a different word, or clear the filters.",
+      "failedTitle": "The Marketplace could not be loaded."
+    },
+    "action": {
+      "subscribe": "Subscribe",
+      "startTrial": "Start free trial",
+      "connect": "Connect",
+      "reconnect": "Reconnect",
+      "requestQuote": "Request a quote",
+      "resume": "Resume subscription",
+      "checkPayment": "Check payment",
+      "manage": "Manage",
+      "askOwner": "Only the company owner can add this. Ask your owner if you need it.",
+      "unavailable": "This listing is not available right now."
+    },
+    "status": {
+      "active": "Active",
+      "trial": "Trial until {{date}}",
+      "pendingPayment": "Payment pending",
+      "grace": "Payment due by {{date}}",
+      "cancels": "Cancels on {{date}}",
+      "expired": "Expired",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "needsAttention": "Needs attention",
+      "disconnected": "Disconnected"
+    },
+    "requestStatus": {
+      "sent": "Sent",
+      "viewed": "Viewed by provider",
+      "quoted": "Quote received",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "details": {
+      "back": "Back to Marketplace",
+      "overview": "Overview",
+      "features": "What you get",
+      "howItWorks": "How it works",
+      "permissions": "Access it needs",
+      "permissionsLead": "You approve this before anything is shared, and you can disconnect at any time.",
+      "faq": "Questions",
+      "pricing": "Pricing",
+      "provider": "Provider",
+      "integration": "How it connects",
+      "requirements": "You will need",
+      "related": "Related",
+      "notFoundTitle": "This listing could not be found",
+      "notFoundBody": "It may have been removed or the link is wrong."
+    },
+    "subscribe": {
+      "title": "Subscribe to {{name}}",
+      "stepOf": "Step {{step}} of {{total}}",
+      "planHeading": "Choose a plan",
+      "period": "Billing period",
+      "monthly": "Monthly",
+      "annual": "Annual",
+      "recommended": "Recommended",
+      "perMonth": "{{price}} / month",
+      "perYear": "{{price}} / year",
+      "save": "save {{percent}}%",
+      "termsHeading": "Review and accept",
+      "permissionsLead": "{{provider}} will be able to:",
+      "nextTrial": "Free for {{days}} days, then {{recurring}}. Cancel before the trial ends and you won't be charged.",
+      "nextPaid": "You will be charged {{recurring}} until you cancel. Cancelling keeps access until the end of the paid period.",
+      "accept": "I agree to the terms of service and the refund policy.",
+      "paymentHeading": "Payment",
+      "confirmHeading": "Confirm",
+      "plan": "Plan",
+      "billing": "Billing",
+      "total": "Total today",
+      "dueToday": "Due today",
+      "vat": "Prices include VAT.",
+      "demoPayment": "Demo: no card is asked for and nothing is charged.",
+      "pay": "Pay {{price}}",
+      "startTrial": "Start free trial",
+      "next": "Continue",
+      "back": "Back",
+      "success": "{{name}} is active",
+      "trialStarted": "Your {{name}} trial has started",
+      "successBody": "It is ready to use in your included apps.",
+      "successConnect": "One more step: connect it so it can start working.",
+      "pending": "We're confirming your payment",
+      "pendingBody": "This can take a moment. Nothing is active until the payment is confirmed.",
+      "checkAgain": "Check again",
+      "failed": "The payment didn't go through",
+      "failedBody": "Nothing was charged and nothing was added. Try again or use another card.",
+      "goInstalled": "Go to Installed",
+      "done": "Done"
+    },
+    "connect": {
+      "title": "Connect {{name}}",
+      "reviewHeading": "Before you connect",
+      "apiLead": "{{provider}} will ask for access to the Brooch data below. You approve it on the next step.",
+      "outboundLead": "Brooch will connect to {{provider}} with your company's account, to do the following:",
+      "revoke": "You can disconnect at any time from Installed; access stops straight away.",
+      "continue": "Continue",
+      "consentEyebrow": "Brooch account",
+      "consentHeading": "Allow {{provider}} to access {{company}}?",
+      "basicProfile": "See your name and company",
+      "consentNote": "Brooch never shares your password or your session with the provider.",
+      "demoConsent": "Demo: in the live version this is a Brooch sign-in page the provider sends you to.",
+      "allow": "Allow",
+      "deny": "Deny",
+      "result": {
+        "connectedTitle": "{{name}} is connected",
+        "connectedBody": "It can now work with your Brooch data within the access you approved.",
+        "needsAttentionTitle": "{{name}} needs attention",
+        "needsAttentionBody": "The connection didn't complete. Reconnect to try again.",
+        "deniedTitle": "Nothing was connected",
+        "deniedBody": "You denied access, so nothing was shared."
+      }
+    },
+    "quote": {
+      "title": "Request a quote",
+      "lead": "{{provider}} will reply with a price and a date. Nothing is paid through Brooch.",
+      "city": "City",
+      "cityRequired": "Enter the city.",
+      "date": "Preferred date",
+      "dateInvalid": "Choose today or a later date.",
+      "contact": "Contact person",
+      "contactRequired": "Enter a contact name.",
+      "notes": "Details (optional)",
+      "notesHint": "{{count}} / {{max}}",
+      "send": "Send request"
+    },
+    "installed": {
+      "link": "Installed ({{count}})",
+      "title": "Installed",
+      "subtitle": "Subscriptions, connections and service requests for your company.",
+      "subtitleMember": "What your company has added. Only the company owner can change these.",
+      "billing": "Billing and invoices",
+      "tabs": "Installed sections",
+      "tab": {
+        "subscriptions": "Subscriptions ({{count}})",
+        "connections": "Connections ({{count}})",
+        "requests": "Service requests ({{count}})"
+      },
+      "included": "Included with your package",
+      "renews": "Renews {{date}}",
+      "trialEnds": "Trial ends {{date}}",
+      "cancel": "Cancel subscription",
+      "disconnect": "Disconnect",
+      "browse": "Browse the Marketplace",
+      "empty": {
+        "subscriptions": "No subscriptions yet",
+        "connections": "No connections yet",
+        "requests": "No service requests yet"
+      },
+      "confirm": {
+        "cancelTitle": "Cancel this subscription?",
+        "cancelBody": "{{name}} stays available until {{date}}, then stops. You can resume before then.",
+        "disconnectTitle": "Disconnect this app?",
+        "disconnectBody": "{{name}} loses access to your Brooch data straight away. Any subscription stays as it is."
+      }
+    },
+    "toast": {
+      "connectedTitle": "Connected",
+      "connectedBody": "The app can start working with your data.",
+      "quoteTitle": "Request sent",
+      "quoteBody": "The provider usually replies within two business days.",
+      "resumedTitle": "Subscription resumed",
+      "resumedBody": "It will renew as before.",
+      "cancelTitle": "Subscription cancelled",
+      "cancelBody": "Access continues until the end of the paid period.",
+      "disconnectTitle": "Disconnected",
+      "disconnectBody": "The app no longer has access to your data."
     }
   },
   "applications": {

@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import {
   ApplicationRef,
   Component,
@@ -168,6 +169,9 @@ export class ShellLayout {
   protected readonly navGroups = computed((): ShellNavGroup[] => {
     const personal: ShellNavItem[] = [
       { route: '/applications', labelKey: 'shell.applications', icon: 'applications' },
+      ...(environment.marketplaceDemo
+        ? [{ route: '/marketplace', labelKey: 'shell.marketplace', icon: 'marketplace' as const }]
+        : []),
       { route: '/my-access', labelKey: 'shell.myAccess', icon: 'my-access' },
       { route: '/account', labelKey: 'shell.account', icon: 'account' },
     ];
