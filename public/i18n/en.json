@@ -223,14 +223,15 @@
     "subtitle": "Add apps, integrations and services to your company, all in one place.",
     "loading": "Loading the Marketplace…",
     "featured": "Featured",
+    "featuredLead": "Hand-picked to help you get more out of Brooch.",
+    "featuredBadge": "Featured",
+    "viewDetails": "View details",
     "all": "All listings",
     "results": "{{count}} results",
     "worksWith": "Works with",
     "byBrooch": "By Brooch",
     "rating": "{{rating}} ({{count}})",
     "demo": {
-      "title": "Demo data.",
-      "body": "Providers, prices and ratings here are illustrative only — nothing is charged and no real company is listed.",
       "tag": "Demo"
     },
     "badge": {
@@ -253,6 +254,11 @@
       "brooch": "Brooch apps",
       "integration": "Integrations",
       "service": "Services"
+    },
+    "typeBadge": {
+      "brooch": "Brooch app",
+      "integration": "Integration",
+      "service": "Service"
     },
     "filters": {
       "label": "Filters",
@@ -287,8 +293,9 @@
     "price": {
       "free": "Free",
       "quote": "Quote on request",
-      "from": "From {{price}} / month",
-      "trial": "{{days}}-day free trial"
+      "trial": "{{days}}-day free trial",
+      "fromShort": "From",
+      "perMonth": "/ month"
     },
     "level": {
       "none": "Part of your Brooch subscription",
@@ -351,7 +358,34 @@
       "requirements": "You will need",
       "related": "Related",
       "notFoundTitle": "This listing could not be found",
-      "notFoundBody": "It may have been removed or the link is wrong."
+      "notFoundBody": "It may have been removed or the link is wrong.",
+      "breadcrumb": "Breadcrumb",
+      "sections": "Sections of this page",
+      "problem": "The problem it solves",
+      "plans": "Plans",
+      "facts": {
+        "label": "At a glance",
+        "price": "Price",
+        "trial": "Free trial",
+        "setup": "Setup",
+        "apps": "Works with",
+        "trialDays": "{{days}} days",
+        "noTrial": "No trial",
+        "appsCount": "{{count}} apps",
+        "setup_none": "Ready instantly",
+        "setup_referral": "Provider handles it",
+        "setup_api": "One-click connect",
+        "setup_outbound": "Brooch connects"
+      },
+      "assure": {
+        "cancel": "Cancel anytime — access stays until the period ends",
+        "vat": "Prices include VAT",
+        "secure": "Secure payment, no hidden fees",
+        "quote": "No commitment until you accept a quote",
+        "vetted": "Providers are reviewed by Brooch",
+        "disconnect": "Disconnect at any time",
+        "noCard": "No card needed"
+      }
     },
     "subscribe": {
       "title": "Subscribe to {{name}}",
@@ -376,7 +410,7 @@
       "total": "Total today",
       "dueToday": "Due today",
       "vat": "Prices include VAT.",
-      "demoPayment": "Demo: no card is asked for and nothing is charged.",
+      "demoPayment": "Demo: a test card is used and nothing is charged.",
       "pay": "Pay {{price}}",
       "startTrial": "Start free trial",
       "next": "Continue",
@@ -391,7 +425,37 @@
       "failed": "The payment didn't go through",
       "failedBody": "Nothing was charged and nothing was added. Try again or use another card.",
       "goInstalled": "Go to Installed",
-      "done": "Done"
+      "done": "Done",
+      "steps": {
+        "plan": "Plan",
+        "review": "Review",
+        "payment": "Payment"
+      },
+      "perMonthShort": "per month",
+      "perYearShort": "per year",
+      "summary": "Order summary",
+      "afterTrial": "From {{date}}",
+      "vatLine": "VAT (15%)",
+      "included": "Included",
+      "method": "Payment method",
+      "methodCard": "Card",
+      "demoCard": "Demo",
+      "demoCardLabel": "Demo test card ending in 1111",
+      "securedBy": "Secure, encrypted payment. In the live Marketplace you enter your card on Moyasar’s secure form — card details never reach Brooch.",
+      "payWithApple": "Pay {{price}} with Apple Pay",
+      "processing": {
+        "secure": "Securing the connection…",
+        "bank": "Authorising with your bank…",
+        "activate": "Activating {{name}}…",
+        "trial": "Starting your free trial…"
+      },
+      "receipt": {
+        "title": "Receipt",
+        "paid": "Amount paid",
+        "trialEnds": "Trial ends",
+        "renews": "Next renewal",
+        "reference": "Reference"
+      }
     },
     "connect": {
       "title": "Connect {{name}}",

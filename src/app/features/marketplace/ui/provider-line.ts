@@ -3,15 +3,23 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Listing } from '../models/marketplace.model';
 import { LocalizePipe } from './localize.pipe';
 
-/** "By Brooch ✓" or "Partner name · Verified partner", plus a rating labelled demo. */
+/**
+ * "By Brooch ✓" or "Partner name ✓", optionally followed by the category and a rating. Cards
+ * leave the rating out: until reviews come from real installs it is noise on a grid.
+ */
 @Component({
   selector: 'app-provider-line',
   imports: [TranslatePipe, LocalizePipe],
-  host: { class: 'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-text-muted' },
+  host: {
+    class: 'flex min-w-0 items-center gap-x-1.5 gap-y-0.5 text-[12px] text-text-muted',
+    // A card keeps provider · category on one line (each truncates); the details page wraps.
+    '[class.flex-wrap]': '!showCategory()',
+    '[class.whitespace-nowrap]': 'showCategory()',
+  },
   template: `
-    <span class="inline-flex min-w-0 items-center gap-1">
+    <span class="inline-flex min-w-0 shrink items-center gap-1">
       @if (listing().provider.isBrooch) {
-        {{ 'marketplace.byBrooch' | translate }}
+        <span class="truncate">{{ 'marketplace.byBrooch' | translate }}</span>
       } @else {
         <span class="truncate">{{ listing().provider.name | localize }}</span>
       }
@@ -39,7 +47,13 @@ import { LocalizePipe } from './localize.pipe';
         </span>
       }
     </span>
-    @if (listing().rating !== null) {
+    @if (showCategory()) {
+      <span class="inline-flex min-w-0 shrink-[2] items-center gap-1.5">
+        <span aria-hidden="true">·</span>
+        <span class="truncate">{{ 'marketplace.category.' + listing().category | translate }}</span>
+      </span>
+    }
+    @if (showRating() && listing().rating !== null) {
       <span class="inline-flex items-center gap-1">
         <span class="text-warning" aria-hidden="true">★</span>
         <span>
@@ -59,4 +73,6 @@ import { LocalizePipe } from './localize.pipe';
 })
 export class ProviderLine {
   readonly listing = input.required<Listing>();
+  readonly showCategory = input(false);
+  readonly showRating = input(true);
 }

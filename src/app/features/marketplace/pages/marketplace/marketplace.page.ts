@@ -4,7 +4,6 @@ import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
-import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { skeletonState } from '../../../../shared/ui/skeleton/skeleton-state';
 import {
   LISTING_TYPES,
@@ -27,11 +26,12 @@ import {
   toggle,
 } from '../../models/marketplace-state';
 import { MarketplaceStore } from '../../services/marketplace.store';
-import { DemoBanner } from '../../ui/demo-banner';
 import { ListingCard } from '../../ui/listing-card';
 import { MarketplaceSkeleton } from './marketplace.skeleton';
 
 const SEARCH_DEBOUNCE_MS = 250;
+/** Category chips offered at once; the busiest categories win. */
+const MAX_CATEGORIES = 10;
 
 function paramsOf(map: ParamMap): Record<string, string | null> {
   return Object.fromEntries(map.keys.map((key) => [key, map.get(key)]));
@@ -40,38 +40,43 @@ function paramsOf(map: ParamMap): Record<string, string | null> {
 /** `/marketplace` — discover Brooch add-ons, partner integrations and services. */
 @Component({
   selector: 'app-marketplace-page',
-  imports: [
-    TranslatePipe,
-    RouterLink,
-    PageHeader,
-    EmptyState,
-    DemoBanner,
-    ListingCard,
-    MarketplaceSkeleton,
-  ],
+  imports: [TranslatePipe, RouterLink, EmptyState, ListingCard, MarketplaceSkeleton],
   template: `
     <div class="flex flex-col gap-6">
-      <app-page-header
-        [title]="'marketplace.title' | translate"
-        [description]="'marketplace.subtitle' | translate"
-      >
+      <header class="flex flex-wrap items-end justify-between gap-5">
+        <div class="max-w-[680px] min-w-0 flex-1">
+          <h1
+            id="main-content-header"
+            tabindex="-1"
+            class="m-0 text-[38px] leading-[47.5px] font-normal tracking-[-0.95px] text-text max-w768:text-[1.75rem] max-w768:leading-normal"
+          >
+            {{ 'marketplace.title' | translate }}
+          </h1>
+          <p class="mt-2.5 mb-0 max-w-[656px] text-[15px] leading-[26.25px] text-launcher-muted">
+            {{ 'marketplace.subtitle' | translate }}
+          </p>
+        </div>
         <a
           routerLink="/marketplace/installed"
-          class="inline-flex h-9 items-center gap-1.5 rounded-lg border-[1.468px] border-border-button bg-surface px-3.5 text-[13px] font-semibold text-text no-underline hover:bg-surface-muted"
+          class="inline-flex h-10 items-center gap-2 rounded-xl border-[1.468px] border-border-button bg-surface px-4 text-[13px] font-semibold text-text no-underline shadow-[var(--shadow-app-card)] transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
+          <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M2.5 4.5 8 1.75l5.5 2.75v7L8 14.25 2.5 11.5v-7ZM2.5 4.5 8 7.25l5.5-2.75M8 7.25v7"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+          </svg>
           {{ 'marketplace.installed.link' | translate: { count: installedCount() } }}
         </a>
-      </app-page-header>
-
-      @if (store.isDemo) {
-        <app-demo-banner />
-      }
+      </header>
 
       <div class="flex flex-wrap items-center gap-3">
         <label class="relative min-w-[240px] flex-1" for="marketplace-search">
           <span class="visually-hidden">{{ 'marketplace.search.label' | translate }}</span>
           <svg
-            class="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-text-muted"
+            class="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-text-muted"
             viewBox="0 0 16 16"
             fill="none"
             aria-hidden="true"
@@ -84,9 +89,10 @@ function paramsOf(map: ParamMap): Record<string, string | null> {
               stroke-linecap="round"
             />
           </svg>
+          <!-- ps-10! — .field-control's own padding-inline would otherwise sit under the icon. -->
           <input
             id="marketplace-search"
-            class="field-control w-full ps-9"
+            class="field-control w-full ps-10!"
             type="search"
             autocomplete="off"
             maxlength="100"
@@ -120,17 +126,25 @@ function paramsOf(map: ParamMap): Record<string, string | null> {
         />
       } @else {
         @if (featured().length > 0) {
-          <section aria-labelledby="marketplace-featured-heading">
-            <h2 id="marketplace-featured-heading" class="m-0 mb-3 text-[16px] font-bold text-text">
-              {{ 'marketplace.featured' | translate }}
-            </h2>
+          <section aria-labelledby="marketplace-featured-heading" class="flex flex-col gap-3">
+            <div>
+              <h2
+                id="marketplace-featured-heading"
+                class="m-0 text-[18px] leading-[27px] font-bold text-text"
+              >
+                {{ 'marketplace.featured' | translate }}
+              </h2>
+              <p class="m-0 text-[13px] text-text-muted">
+                {{ 'marketplace.featuredLead' | translate }}
+              </p>
+            </div>
             <div
-              class="grid grid-cols-3 gap-4 max-w1024:grid-cols-2 max-w768:flex max-w768:snap-x max-w768:overflow-x-auto max-w768:pb-2"
+              class="grid grid-cols-3 gap-5 max-w1024:grid-cols-2 max-w768:-mx-1 max-w768:flex max-w768:snap-x max-w768:snap-mandatory max-w768:overflow-x-auto max-w768:px-1 max-w768:pb-3"
               role="list"
             >
               @for (listing of featured(); track listing.id) {
                 <app-listing-card
-                  class="max-w768:w-[85%] max-w768:shrink-0 max-w768:snap-start"
+                  class="max-w768:w-[82%] max-w768:shrink-0 max-w768:snap-start"
                   [listing]="listing"
                   [installation]="store.installationFor(listing.id)"
                   [featured]="true"
@@ -262,7 +276,7 @@ function paramsOf(map: ParamMap): Record<string, string | null> {
             }
           } @else {
             <div
-              class="grid grid-cols-3 gap-4 min-[1440px]:grid-cols-4 max-w1024:grid-cols-2 max-[640px]:grid-cols-1"
+              class="grid grid-cols-3 gap-5 max-w1024:grid-cols-2 max-[640px]:grid-cols-1"
               role="list"
               data-ui="marketplace-grid"
             >
@@ -270,6 +284,7 @@ function paramsOf(map: ParamMap): Record<string, string | null> {
                 <app-listing-card
                   [listing]="listing"
                   [installation]="store.installationFor(listing.id)"
+                  [featured]="listing.featured"
                 />
               }
             </div>
@@ -304,7 +319,21 @@ export class MarketplacePage {
 
   protected readonly showSkeleton = skeletonState(() => this.store.listingsLoading());
 
-  protected readonly categories = computed(() => categoriesIn(this.store.listings()));
+  /**
+   * At most ten category chips: the ones with the most listings (catalogue order breaks ties),
+   * plus any picked category that fell outside them, so a selection can always be undone.
+   */
+  protected readonly categories = computed(() => {
+    const published = this.store.listings().filter((l) => l.status === 'published');
+    const order = categoriesIn(published);
+    const size = (category: ListingCategory) =>
+      published.filter((l) => l.category === category).length;
+    const top = [...order]
+      .sort((a, b) => size(b) - size(a) || order.indexOf(a) - order.indexOf(b))
+      .slice(0, MAX_CATEGORIES);
+    const picked = this.query().categories.filter((c) => !top.includes(c));
+    return [...order.filter((c) => top.includes(c)), ...picked];
+  });
 
   protected readonly results = computed(() =>
     sortListings(
@@ -330,18 +359,12 @@ export class MarketplacePage {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      if (this.searchTimer) {
-        clearTimeout(this.searchTimer);
-      }
-    });
+    inject(DestroyRef).onDestroy(() => this.cancelSearchTimer());
   }
 
   protected onSearch(value: string): void {
     this.searchDraft.set(value);
-    if (this.searchTimer) {
-      clearTimeout(this.searchTimer);
-    }
+    this.cancelSearchTimer();
     this.searchTimer = setTimeout(() => this.setQuery({ q: value }), SEARCH_DEBOUNCE_MS);
   }
 
@@ -358,6 +381,7 @@ export class MarketplacePage {
   }
 
   protected clearFilters(): void {
+    this.cancelSearchTimer();
     this.searchDraft.set('');
     this.setQuery({ q: '', type: null, categories: [], prices: [], worksWith: [] });
   }
@@ -384,5 +408,12 @@ export class MarketplacePage {
     return active
       ? `${base} border-primary bg-primary-light text-info`
       : `${base} border-border-button bg-surface text-text-muted hover:bg-surface-muted`;
+  }
+
+  private cancelSearchTimer(): void {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+    }
   }
 }

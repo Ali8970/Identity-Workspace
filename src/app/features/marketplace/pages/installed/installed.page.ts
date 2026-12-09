@@ -15,7 +15,6 @@ import { formatDay } from '../../../../shared/utils/format-date-time';
 import { Installation, Listing, ServiceRequest } from '../../models/marketplace.model';
 import { installationPill, requestPill } from '../../models/marketplace-state';
 import { MarketplaceStore } from '../../services/marketplace.store';
-import { DemoBanner } from '../../ui/demo-banner';
 import { ListingMark } from '../../ui/listing-mark';
 import { LocalizePipe } from '../../ui/localize.pipe';
 import { SECONDARY_BUTTON } from '../../ui/marketplace-dialog';
@@ -45,7 +44,6 @@ interface Confirm {
     ConfirmDialog,
     EmptyState,
     PageHeader,
-    DemoBanner,
     ListingMark,
     LocalizePipe,
     StatusPillView,
@@ -84,10 +82,6 @@ interface Confirm {
           </a>
         }
       </app-page-header>
-
-      @if (store.isDemo) {
-        <app-demo-banner />
-      }
 
       @if (showSkeleton()) {
         <app-installed-skeleton [label]="'marketplace.loading' | translate" />

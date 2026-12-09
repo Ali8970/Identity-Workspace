@@ -4,14 +4,20 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Installation, Listing } from '../models/marketplace.model';
 import { installationPill } from '../models/marketplace-state';
 import { ListingMark } from './listing-mark';
+import { ListingTypeIcon } from './listing-type-icon';
 import { LocalizePipe } from './localize.pipe';
 import { PriceSummary } from './price-summary';
 import { ProviderLine } from './provider-line';
 import { StatusPillView } from './status-pill';
 
 /**
- * One listing in the grid. The whole card is a single link to its details — no nested
- * buttons — so it reads as one item to a screen reader and one tab stop to a keyboard.
+ * One listing: its colour as a banner, its mark lifted over the edge, then name, provider,
+ * value line, price and a "View details" cue. Used for every grid (featured, all, related);
+ * `featured` only adds the "Featured" badge.
+ *
+ * The whole card is a single link — no nested buttons — so it reads as one item to a screen
+ * reader and one tab stop to a keyboard. The name has a full-width row of its own, so a long
+ * status ("Trial until 14 December 2026") sits on the banner and can never squeeze it.
  */
 @Component({
   selector: 'app-listing-card',
@@ -19,6 +25,7 @@ import { StatusPillView } from './status-pill';
     RouterLink,
     TranslatePipe,
     ListingMark,
+    ListingTypeIcon,
     LocalizePipe,
     PriceSummary,
     ProviderLine,
@@ -27,39 +34,65 @@ import { StatusPillView } from './status-pill';
   host: { class: 'block h-full', role: 'listitem' },
   template: `
     <a
-      class="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border-[1.468px] border-border-button bg-surface p-5 text-text no-underline shadow-[var(--shadow-app-card)] transition-[border-color,box-shadow] duration-150 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      [class.min-h-[220px]]="featured()"
+      class="group flex h-full flex-col overflow-hidden rounded-2xl border-[1.468px] border-border-button bg-surface text-text no-underline shadow-[var(--shadow-app-card)] transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_16px_34px_-16px_rgba(15,39,53,0.38)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       [routerLink]="['/marketplace', listing().slug]"
       [attr.data-listing]="listing().slug"
     >
-      <span
-        class="absolute inset-y-0 start-0 w-1"
-        [style.background]="listing().accent"
-        aria-hidden="true"
-      ></span>
-
-      <div class="flex items-start gap-3">
-        <app-listing-mark [listing]="listing()" [large]="featured()" />
-        <div class="min-w-0 flex-1">
-          <h3
-            class="m-0 line-clamp-2 text-[15px] leading-[1.35] font-bold text-text group-hover:text-primary"
-          >
-            {{ listing().name | localize }}
-          </h3>
-          <app-provider-line class="mt-1" [listing]="listing()" />
+      <div class="relative h-[92px] shrink-0 overflow-hidden" [style.background]="banner()">
+        <span
+          class="absolute -end-8 -top-10 size-36 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-110 motion-reduce:transition-none"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="absolute end-24 -bottom-14 size-28 rounded-full bg-white/10 transition-transform duration-500 group-hover:-translate-x-2 motion-reduce:transition-none"
+          aria-hidden="true"
+        ></span>
+        <div class="relative flex flex-wrap items-start justify-between gap-2 p-4">
+          <span class="flex flex-wrap items-center gap-1.5">
+            @if (featured()) {
+              <span [class]="glassBadge">
+                <svg class="size-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="m8 1.5 1.9 4.1 4.6.5-3.4 3.1 1 4.4L8 11.4l-4.1 2.2 1-4.4L1.5 6.1l4.6-.5L8 1.5Z"
+                  />
+                </svg>
+                {{ 'marketplace.featuredBadge' | translate }}
+              </span>
+            }
+            <span [class]="glassBadge">
+              <app-listing-type-icon class="[&_svg]:size-3" [type]="listing().type" />
+              {{ 'marketplace.typeBadge.' + listing().type | translate }}
+            </span>
+          </span>
+          @if (pill(); as status) {
+            <app-status-pill [pill]="status" />
+          }
         </div>
-        @if (pill(); as status) {
-          <app-status-pill [pill]="status" />
-        }
       </div>
 
-      <p class="m-0 line-clamp-2 text-[13px] leading-[1.5] text-text-muted">
-        {{ listing().tagline | localize }}
-      </p>
+      <div class="flex flex-1 flex-col px-5 pb-5">
+        <span
+          class="relative z-10 -mt-8 w-fit rounded-[14px] bg-surface p-1 shadow-[var(--shadow-app-card)] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+        >
+          <app-listing-mark [listing]="listing()" [large]="true" />
+        </span>
 
-      <div class="mt-auto flex flex-wrap items-end justify-between gap-2 pt-1">
-        <app-price-summary [listing]="listing()" />
-        <span class="flex flex-wrap items-center gap-1" dir="ltr">
+        <h3
+          class="mt-3 mb-0 line-clamp-2 text-[17px] leading-[1.4] font-bold text-text transition-colors group-hover:text-primary"
+        >
+          {{ listing().name | localize }}
+        </h3>
+        <app-provider-line
+          class="mt-1"
+          [listing]="listing()"
+          [showCategory]="true"
+          [showRating]="false"
+        />
+        <p class="mt-3 mb-4 line-clamp-2 text-[13px] leading-[1.55] text-text-muted">
+          {{ listing().tagline | localize }}
+        </p>
+
+        <span class="mb-4 flex flex-wrap items-center gap-1" dir="ltr">
           <span class="visually-hidden">{{ 'marketplace.worksWith' | translate }}</span>
           @for (product of shownProducts(); track product) {
             <span
@@ -72,6 +105,31 @@ import { StatusPillView } from './status-pill';
             <span class="text-[10px] font-bold text-text-muted">+{{ moreProducts() }}</span>
           }
         </span>
+
+        <div
+          class="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-t border-border-subtle pt-4"
+        >
+          <app-price-summary [listing]="listing()" />
+          <span
+            class="inline-flex items-center gap-1 text-[13px] font-semibold text-primary"
+            aria-hidden="true"
+          >
+            {{ 'marketplace.viewDetails' | translate }}
+            <svg
+              class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path
+                d="M3.5 8h9M9 4.5 12.5 8 9 11.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
       </div>
     </a>
   `,
@@ -81,10 +139,17 @@ export class ListingCard {
   readonly installation = input<Installation | null>(null);
   readonly featured = input(false);
 
+  protected readonly glassBadge =
+    'inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] leading-4 font-bold whitespace-nowrap text-white backdrop-blur-sm';
+
   protected readonly pill = computed(() => {
     const installation = this.installation();
     return installation ? installationPill(installation) : null;
   });
+
+  protected readonly banner = computed(
+    () => `linear-gradient(135deg, ${this.listing().accent} 0%, #14325c 135%)`,
+  );
 
   protected readonly shownProducts = computed(() => this.listing().worksWith.slice(0, 3));
   protected readonly moreProducts = computed(() =>

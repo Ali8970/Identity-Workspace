@@ -40,6 +40,9 @@ export function parseScenario(value: string | null | undefined): DemoScenario | 
 
 const DAY_MS = 86_400_000;
 
+/** A payment takes longer than a read, as a real card authorisation does. */
+const PAYMENT_LATENCY_FACTOR = 5;
+
 function isoDate(offsetDays: number): string {
   return new Date(Date.now() + offsetDays * DAY_MS).toISOString().slice(0, 10);
 }
@@ -157,7 +160,7 @@ export class MockMarketplaceApi implements MarketplaceApi {
         outcome: installation.status === 'pendingPayment' ? 'pending' : 'success',
         installation,
       };
-    });
+    }, PAYMENT_LATENCY_FACTOR);
   }
 
   checkPayment(installationId: string): Observable<PurchaseResult> {
@@ -228,13 +231,14 @@ export class MockMarketplaceApi implements MarketplaceApi {
    * Runs `work` once the simulated latency has passed after subscription (never on call). A plain
    * timer rather than rxjs `delay`, which would pull the rxjs scheduler into the initial bundle.
    */
-  private respond<T>(work: () => T): Observable<T> {
+  private respond<T>(work: () => T, factor = 1): Observable<T> {
     const answer = defer(() => of(work()));
-    if (this.latency <= 0) {
+    const wait = this.latency * factor;
+    if (wait <= 0) {
       return answer;
     }
     return new Observable<T>((subscriber) => {
-      const timer = setTimeout(() => answer.subscribe(subscriber), this.latency);
+      const timer = setTimeout(() => answer.subscribe(subscriber), wait);
       return () => clearTimeout(timer);
     });
   }
