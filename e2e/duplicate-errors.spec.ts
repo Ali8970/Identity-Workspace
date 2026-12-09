@@ -3,7 +3,7 @@ import { installApiMocks } from './api-mocks';
 
 /**
  * ACC-013 (#3117): a duplicate refused by the server ("already a member", "role code already
- * used") is explained under the field inside the dialog — not on the page banner over it.
+ * used") is explained under the field inside the dialog — not in an error toast over it.
  */
 async function refusePost(page: Page, path: string, code: string, title: string) {
   await page.route(`**/api/v1${path}`, async (route) => {
@@ -48,7 +48,7 @@ test('invite: an existing member is explained under Email, on the first step', a
     'This person is already a member of this company.',
   );
   await expect(dialog.locator('#invite-email')).toBeFocused();
-  await expect(page.locator('app-global-error-banner [role=alert]')).toHaveCount(0);
+  await expect(page.locator('app-toast-host [data-tone=error]')).toHaveCount(0);
 
   await dialog.locator('#invite-email').fill('someone.else@brooch.example');
   await expect(dialog.locator('#invite-email-error')).toHaveCount(0);
@@ -79,7 +79,7 @@ test('role: a code already in use is explained under Role code, on the Details s
     'This role code is already used in your company. Choose another one.',
   );
   await expect(dialog.locator('#role-form-code')).toBeFocused();
-  await expect(page.locator('app-global-error-banner [role=alert]')).toHaveCount(0);
+  await expect(page.locator('app-toast-host [data-tone=error]')).toHaveCount(0);
 
   await dialog.locator('#role-form-code').fill('FREE_CODE');
   await expect(dialog.locator('#role-form-code-error')).toHaveCount(0);

@@ -51,7 +51,9 @@ import { ToastService } from './toast.service';
             <span class="text-sm/[21px] font-bold text-shell-ink">{{
               toast.titleKey | translate
             }}</span>
-            <span class="text-xs/[18px] text-shell-muted">{{ toast.messageKey | translate }}</span>
+            <span class="text-xs/[18px] whitespace-pre-line text-shell-muted">{{
+              toast.message ?? (toast.messageKey | translate)
+            }}</span>
           </span>
           <button
             type="button"

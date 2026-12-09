@@ -403,16 +403,6 @@
   word-break: break-word;
 }
 
-.shell__alert.ui-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin: 0 1.25rem 0.75rem;
-  /* Above `.workspace-dialog` (z-index 40) — a failed invite/edit must not hide behind the scrim. */
-  position: relative;
-  z-index: 60;
-}
-
 .global-error-banner {
   position: fixed;
   inset-inline: 0;

@@ -3,12 +3,6 @@
 /* The shell itself (sidebar, header) is drawn with Tailwind utilities and the shared --shell-* tokens
    in tailwind.css, the same as CRM, Administration and Listing. */
 
-.shell__alert {
-  margin: 0 1.25rem;
-  /* Cleared of the sticky header when scrolled into view. */
-  scroll-margin-block-start: calc(var(--header-h) + 1.5rem);
-}
-
 body.shell-nav-open {
   overflow: hidden;
 }

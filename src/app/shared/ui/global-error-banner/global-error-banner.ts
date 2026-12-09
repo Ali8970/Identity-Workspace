@@ -1,4 +1,12 @@
-import { Component, ElementRef, afterRenderEffect, inject, input, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { GlobalErrorService } from '../../../core/error/global-error.service';
 import { scrollAlertIntoView } from '../../utils/scroll-alert-into-view';
@@ -31,25 +39,6 @@ import { scrollAlertIntoView } from '../../utils/scroll-alert-into-view';
               </div>
             }
           </div>
-        </div>
-      } @else if (variant() === 'shell') {
-        <div #alert class="shell__alert ui-alert ui-alert--error" role="alert" aria-live="assertive">
-          <div class="global-error-banner__content">
-            <p class="global-error-banner__message">{{ failure.message }}</p>
-            @if (errors.retryAfter() > 0) {
-              <p class="global-error-banner__meta">
-                {{ 'errors.retryIn' | translate: { seconds: errors.retryAfter() } }}
-              </p>
-            }
-          </div>
-          <button
-            type="button"
-            class="global-error-banner__dismiss"
-            (click)="dismiss()"
-            [attr.aria-label]="'errors.dismiss' | translate"
-          >
-            <span aria-hidden="true">&times;</span>
-          </button>
         </div>
       } @else {
         <div class="global-error-banner" role="alert" aria-live="assertive">
@@ -102,13 +91,19 @@ import { scrollAlertIntoView } from '../../utils/scroll-alert-into-view';
 export class GlobalErrorBanner {
   protected readonly errors = inject(GlobalErrorService);
 
-  /** `auth` = inside login/register card; `shell` = workspace header area; `fixed` = viewport toast */
-  readonly variant = input<'auth' | 'shell' | 'fixed'>('fixed');
+  /**
+   * `auth` = inside the login/register card; `fixed` = across the top of the viewport. The workspace
+   * shell mounts none: there a failure is the Brooch error toast (`GlobalErrorService`).
+   */
+  readonly variant = input<'auth' | 'fixed'>('fixed');
 
-  /** Only the in-flow variants can be scrolled past; `fixed` is a viewport toast. */
+  /** Only the in-flow variant can be scrolled past; `fixed` is pinned to the viewport. */
   private readonly alert = viewChild<ElementRef<HTMLElement>>('alert');
 
   constructor() {
+    // While this banner is on screen, failures are drawn here rather than as a toast.
+    inject(DestroyRef).onDestroy(this.errors.attachInlineHost());
+
     // Every backend failure lands here (the interceptor funnels them through
     // GlobalErrorService), so scrolling the banner into view once covers the whole app.
     // `afterRenderEffect` so the alert is in the DOM before it is measured; a new error is

@@ -7,7 +7,12 @@ export interface ToastOptions {
   tone?: ToastTone;
   /** Translation keys — the host renders them, so a language switch re-renders the toast. */
   titleKey: string;
-  messageKey: string;
+  messageKey?: string;
+  /**
+   * Text that is already in the reader's language (a server error message), shown as it is in place
+   * of `messageKey`.
+   */
+  message?: string;
   durationMs?: number;
   /** Runs once the toast has gone — timed out or closed — never when it is merely shown. */
   onClose?: () => void;
@@ -18,6 +23,8 @@ export interface Toast {
   tone: ToastTone;
   titleKey: string;
   messageKey: string;
+  /** Shown as it is in place of `messageKey`; `null` when the toast names a key. */
+  message: string | null;
   durationMs: number;
   /** Playing its exit; removed once `LEAVE_MS` has passed. */
   leaving: boolean;
@@ -50,7 +57,8 @@ const LEAVE_MS = 260;
 
 /**
  * Short-lived notices that float above the page, drawn as the Brooch toast shared by every app. HTTP
- * failures keep their single home on the global error banner; this is not a second error UI.
+ * failures come here too, through `GlobalErrorService`, wherever no inline banner is on screen (the
+ * workspace shell); the sign-in cards keep theirs.
  *
  * A toast pauses while it is hovered or focused, so a payer who is still reading it — or who
  * tabbed to its close button — never loses it mid-sentence.
@@ -72,7 +80,8 @@ export class ToastService {
       (toast) =>
         !toast.leaving &&
         toast.titleKey === options.titleKey &&
-        toast.messageKey === options.messageKey,
+        toast.messageKey === (options.messageKey ?? '') &&
+        toast.message === (options.message ?? null),
     );
     if (showing) {
       return showing.id;
@@ -83,7 +92,8 @@ export class ToastService {
       id: this.nextId++,
       tone,
       titleKey: options.titleKey,
-      messageKey: options.messageKey,
+      messageKey: options.messageKey ?? '',
+      message: options.message ?? null,
       durationMs: options.durationMs ?? DEFAULT_DURATION_MS[tone],
       leaving: false,
     };

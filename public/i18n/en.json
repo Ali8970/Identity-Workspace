@@ -1639,6 +1639,7 @@
     "loading": "Loading…"
   },
   "errors": {
+    "title": "Something went wrong",
     "dismiss": "Dismiss error",
     "retryIn": "Try again in {{seconds}}s",
     "traceId": "Reference",

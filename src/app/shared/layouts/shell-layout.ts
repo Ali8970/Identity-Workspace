@@ -17,7 +17,6 @@ import { PERMISSIONS } from '../../constants/app.constants';
 import { SessionStore } from '../../core/auth/session.store';
 import { LanguageService } from '../../core/i18n/language.service';
 import { BusyOverlay } from '../ui/busy-overlay/busy-overlay';
-import { GlobalErrorBanner } from '../ui/global-error-banner/global-error-banner';
 import { ShellHeader } from '../ui/shell-header/shell-header';
 import { ShellSidebar } from '../ui/shell-sidebar/shell-sidebar';
 import { ShellNavGroup, ShellNavItem } from './shell-nav.model';
@@ -28,7 +27,7 @@ const MOBILE_QUERY = '(width < 1024px)';
 
 @Component({
   selector: 'app-shell-layout',
-  imports: [RouterOutlet, TranslatePipe, ShellSidebar, ShellHeader, GlobalErrorBanner, BusyOverlay],
+  imports: [RouterOutlet, TranslatePipe, ShellSidebar, ShellHeader, BusyOverlay],
   host: {
     class: 'block',
     '(document:keydown.escape)': 'onEscape()',
@@ -91,8 +90,6 @@ const MOBILE_QUERY = '(width < 1024px)';
           (languageChange)="setLanguage($event)"
           (logout)="logout()"
         />
-
-        <app-global-error-banner variant="shell" />
 
         <div class="min-w-0 flex-1 px-4 py-4 md:px-6 md:py-[1.2rem]" [attr.aria-busy]="blocked()">
           <main id="main-content" tabindex="-1">

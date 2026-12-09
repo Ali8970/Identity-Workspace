@@ -60,10 +60,12 @@ export const appConfig: ApplicationConfig = {
       // pre-boot shell, so nothing repaints here.
       inject(ThemeService).init();
 
-      // Drop stale banners when leaving a page (e.g. login → register).
-      router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => {
-        globalErrors.clear();
-      });
+      // Drop stale banners when leaving a page (e.g. login → register); a toast keeps its time.
+      router.events
+        .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+        .subscribe(() => {
+          globalErrors.clearOnNavigation();
+        });
 
       // Nothing renders until this completes, so the two requests it makes are the boot
       // critical path. They are independent — translations come from /i18n (same-origin),
