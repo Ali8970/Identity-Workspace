@@ -385,7 +385,8 @@ export class InstalledPage {
   }
 
   protected requestLine(request: ServiceRequest): string {
-    return [request.city, this.day(request.preferredDate)].filter(Boolean).join(' · ');
+    const city = this.language.pick(request.city.ar, request.city.en);
+    return [city, this.day(request.preferredDate)].filter(Boolean).join(' · ');
   }
 
   protected async runConfirm(pending: Confirm): Promise<void> {

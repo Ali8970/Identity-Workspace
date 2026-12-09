@@ -43,6 +43,9 @@ export const API_ROUTES = {
   applications: `${base}/applications`,
   permissions: `${base}/permissions`,
 
+  // Geo lookups (Lookup module) — platform-wide, no tenant scope.
+  geoCities: `${base}/geo/cities`,
+
   // Tenant / onboarding
   registerTenant: `${base}/tenants/register`,
   tenant: `${base}/tenant`,
@@ -54,8 +57,7 @@ export const API_ROUTES = {
   subscriptions: `${base}/subscriptions`,
   currentSubscription: `${base}/subscriptions/current`,
   subscriptionRenewalPreview: `${base}/subscriptions/renewal-preview`,
-  subscriptionOperation: (operationId: string) =>
-    `${base}/subscription-operations/${operationId}`,
+  subscriptionOperation: (operationId: string) => `${base}/subscription-operations/${operationId}`,
   paySubscriptionOperation: (operationId: string) =>
     `${base}/subscription-operations/${operationId}/pay`,
   verifySubscriptionPayment: (operationId: string) =>

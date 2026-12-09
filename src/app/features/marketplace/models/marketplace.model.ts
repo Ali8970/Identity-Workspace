@@ -159,10 +159,15 @@ export type ServiceRequestStatus =
 export interface ServiceRequest {
   id: string;
   listingId: string;
-  city: string;
+  /** Geo city id from `GET /geo/cities`. */
+  cityId: string;
+  /** The city's name, kept for display. */
+  city: LocalizedText;
   preferredDate: string;
   notes: string;
   contactName: string;
+  /** Where the provider replies. */
+  contactEmail: string;
   status: ServiceRequestStatus;
   createdAt: string;
 }
@@ -184,10 +189,15 @@ export interface PurchaseResult {
 
 export interface QuoteRequest {
   listingId: string;
-  city: string;
+  /** Geo city id from `GET /geo/cities` — what a real request is keyed on. */
+  cityId: string;
+  /** The picked city's name, for display in Installed. */
+  city: LocalizedText;
   preferredDate: string;
   notes: string;
   contactName: string;
+  /** Where the provider replies. */
+  contactEmail: string;
 }
 
 /** The browse filters, all mirrored in the URL. */

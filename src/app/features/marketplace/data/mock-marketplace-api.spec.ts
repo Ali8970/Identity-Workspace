@@ -128,10 +128,12 @@ describe('MockMarketplaceApi', () => {
     const created = await firstValueFrom(
       api.requestQuote({
         listingId: 'lst-valuation',
-        city: 'Jeddah',
+        cityId: 'city-jeddah',
+        city: { ar: 'جدة', en: 'Jeddah' },
         preferredDate: '2027-01-10',
         notes: '',
         contactName: 'Owner',
+        contactEmail: 'owner@example.com',
       }),
     );
     expect(created.status).toBe('sent');

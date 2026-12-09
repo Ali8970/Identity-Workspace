@@ -89,10 +89,12 @@ export class MockMarketplaceApi implements MarketplaceApi {
     {
       id: 'req-photo',
       listingId: 'lst-photography',
-      city: 'الرياض',
+      cityId: '',
+      city: { ar: 'الرياض', en: 'Riyadh' },
       preferredDate: isoDate(3),
       notes: '',
       contactName: '',
+      contactEmail: '',
       status: 'quoted',
       createdAt: isoDate(-2),
     },
